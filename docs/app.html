@@ -50,52 +50,101 @@
   })();
   </script>
 
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=VT323&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/retro.css">
 </head>
 <body>
+<main class="viewport-shell">
+<section id="appView">
+      <header class="app-header">
+        <div class="brand-row">
+          <a class="td-badge" href="/index.html" aria-label="TapeDeck home">TD</a>
+          <h1 class="brand-title">TapeDeck Time Machine</h1>
+        </div>
+        <div class="retro-links">
+          <a href="https://medium.com/@anthony.klemm" class="retro-link" target="_blank" rel="noopener">📝 Medium</a>
+          <a href="https://www.linkedin.com/in/anthony-klemm-57886512" class="retro-link" target="_blank" rel="noopener">💼 LinkedIn</a>
+        </div>
+      </header>
 
-<div class="wrap">
-  <header class="bar">
-    <a class="brand" href="/index.html" aria-label="TapeDeck Time Machine home">
-      <span class="logo" aria-hidden="true">TD</span>
-      <span class="brand-name">TapeDeck Time Machine</span>
-    </a>
-    <nav class="social" aria-label="Creator links">
-      <a href="https://medium.com/@anthony.klemm" target="_blank" rel="noopener">Medium</a>
-      <a href="https://www.linkedin.com/in/anthony-klemm-57886512" target="_blank" rel="noopener">LinkedIn</a>
-    </nav>
-  </header>
-  <main>
-    <h1 class="sr-only">Music time machine</h1>
-    <div class="deck-layout">
-      <section class="panel" aria-labelledby="control-title">
-        <div class="titlebar"><h2 id="control-title">Deck controls</h2></div>
-        <div class="panel-body grid">
-          <div class="wide"><label for="date">Date</label><input id="date" type="date" value="2002-07-01"></div>
-          <div class="wide"><label for="genre">Genre</label>
-            <select id="genre">
+      <!-- Winamp Window 1: Deck Controls -->
+      <article class="winamp-window">
+        <div class="winamp-titlebar">
+          <h2 class="winamp-titlebar-text">
+            <span class="titlebar-dot"></span>
+            DECK CONTROLS
+          </h2>
+          </div>
+
+        <div class="winamp-body">
+          <!-- Date Input -->
+          <div class="form-group">
+            <label for="date" class="retro-label">Date</label>
+            <input id="date" type="date" class="lcd-input" value="2002-07-01">
+          </div>
+
+          <!-- Genre Dropdown -->
+          <div class="form-group">
+            <label for="genre" class="retro-label">Genre</label>
+            <select id="genre" class="lcd-input">
               <option>Alternative</option><option>Hot-100</option><option>Pop</option>
               <option>Rock</option><option>Country</option><option>R&amp;B/Hip-Hop</option><option>Dance/Electronic</option>
             </select>
           </div>
-          <div><label for="hours">Hours</label><select id="hours"><option>0.5</option><option selected>1</option><option>2</option><option>3</option></select></div>
-          <div><label for="gap">Repeat gap (min)</label><input id="gap" type="number" value="90"></div>
-          <details class="advanced wide">
-            <summary>Advanced settings</summary>
-            <div class="seed-field"><label for="seed">Seed (optional)</label><input id="seed" placeholder="e.g. 20020701"></div>
-          </details>
-          <div class="wide"><button id="go" class="primary" type="button">Generate</button></div>
-        </div>
-      </section>
-      <section class="panel" aria-labelledby="player-title">
-        <div class="titlebar"><h2 id="player-title">Playback &amp; export</h2></div>
-        <div class="panel-body">
-          <div class="tabs" role="group" aria-label="Music service">
-            <button class="tab active" data-tab="yt" type="button" aria-pressed="true">YouTube</button>
-            <button class="tab" data-tab="am" type="button" aria-pressed="false">Apple Music</button>
-            <button class="tab" data-tab="sp" type="button" aria-pressed="false">Spotify</button>
+
+          <!-- Compact 2-Column Row: Hours + Repeat Gap -->
+          <div class="form-row-2">
+            <div>
+              <label for="hours" class="retro-label">Hours</label>
+              <select id="hours" class="lcd-input">
+                <option>0.5</option><option selected>1</option><option>2</option><option>3</option></select>
+            </div>
+            <div>
+              <label for="gap" class="retro-label">Repeat gap (min)</label>
+              <input id="gap" type="number" class="lcd-input" value="90">
+            </div>
           </div>
-    <div class="cols">
+
+          <!-- Collapsible Optional Seed -->
+          <details class="retro-details">
+            <summary>
+              <span>[+] Advanced: Seed (opt)</span>
+              <span style="color: var(--text-muted); font-size: 10px;">TOGGLE</span>
+            </summary>
+            <div class="details-content">
+              <label for="seed" class="retro-label">Custom RNG Seed</label>
+              <input id="seed" type="text" class="lcd-input" placeholder="e.g. 20020701">
+            </div>
+          </details>
+
+          <!-- Primary Generate CTA -->
+          <button id="go" type="button" class="btn-primary-retro">
+            <span class="btn-led" aria-hidden="true"></span>
+            <span id="goLabel">GENERATE</span>
+          </button>
+
+          <!-- Compact 3-Column Winamp EQ/PL Style Streaming Buttons -->
+          <div class="service-row" role="group" aria-label="Music service">
+            <button type="button" class="btn-mini-retro tab active" data-tab="yt" aria-pressed="true">YouTube</button>
+            <button type="button" class="btn-mini-retro tab" data-tab="am" aria-pressed="false">Apple Music</button>
+            <button type="button" class="btn-mini-retro tab" data-tab="sp" aria-pressed="false">Spotify</button>
+          </div>
+
+          <!-- Classic Winamp LCD Status Readout -->
+          <div class="lcd-status-panel" role="status" aria-live="polite">
+            <div id="lcdStatusText" class="lcd-status-text">Waiting for a simulation...</div>
+            <div id="eqBars" class="eq-bars" aria-hidden="true">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+          </div>
+        <div class="provider-panes">
       <div class="box" id="pane-am-left" style="display:none">
         <p class="muted" style="margin-bottom:8px">
           Generate a list, sign in, and create the playlist.
@@ -130,13 +179,13 @@
 
       <div class="box" id="pane-yt">
         <div id="ytWrap">
-          <div class="muted" id="ytStatus" role="status">Waiting for a simulation…</div>
+          <div class="sr-only" id="ytStatus">Waiting for a simulation…</div>
           <div class="yt-screen" id="ytScreen"><div id="ytp"></div></div>
           <div class="yt-actions">
             <a class="btn" id="ytOpen" href="#" target="_blank" rel="noopener" style="display:none">Open in YouTube</a>
             <button class="btn" id="ytShare" style="display:none">Share Playlist 🔗</button>
           </div>
-          <div id="ytShareMsg" class="muted" role="status" style="margin-top:6px"></div>
+          <div id="ytShareMsg" class="muted" role="status"></div>
           <div id="ytErr" class="err" role="status"></div>
         </div>
       </div>
@@ -155,22 +204,36 @@
 
             </div>
         </div>
-      </section>
-    </div>
-    <section class="panel playlist" aria-labelledby="playlist-title">
-      <div class="titlebar"><h2 id="playlist-title">Your music time machine playlist</h2><span class="playlist-count" id="playlistCount" role="status">0 tracks</span></div>
-      <div class="playlist-body">
-        <div id="list" class="list lcd" aria-label="Generated tracks">
-          <p class="playlist-intro">Pick a date and genre to hear the songs that were popular that week, based on historical Billboard charts.</p>
+      </article>
+
+      <!-- Winamp Window 2: Playlist Editor -->
+      <article class="winamp-window">
+        <div class="winamp-titlebar">
+          <h2 class="winamp-titlebar-text">YOUR MUSIC TIME MACHINE PLAYLIST</h2>
+          </div>
+
+        <div class="winamp-body">
+          <!-- Initial Empty State Description -->
+          <div id="playlistIntro" class="playlist-intro">
+            Ever wonder <strong>what songs were popular on your birthday?</strong> Just pick a date and genre, and we'll
+            <strong>generate a music playlist</strong> of the top songs from that week, based on
+            <strong>historical Billboard charts</strong>. The tracklist will appear below.
+          </div>
+
+          <!-- Populated Winamp Playlist Editor -->
+          <div id="playlistContainer" class="winamp-playlist" hidden="">
+            <div class="pl-header-meta">
+              <span id="playlistMeta"></span>
+              <span id="playlistCount">0 TRACKS</span>
+            </div>
+            <div id="list"></div>
+          </div>
         </div>
-      </div>
+      </article>
     </section>
-  </main>
-  <footer class="footer">
-    <span>TapeDeck Time Machine</span>
-    <nav aria-label="Site information"><a href="/privacy/">Privacy</a><a href="/support/">Support</a></nav>
-  </footer>
-</div>
+
+    
+</main>
 
 <script>
   /* ===== Helpers & config ===== */
@@ -179,6 +242,26 @@
   const NET_TIMEOUT_MS = 180000;
   const sleep = (ms)=>new Promise(r=>setTimeout(r,ms));
   function withTimeout(p,ms=NET_TIMEOUT_MS){ let t; const timer=new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error(`Network timeout after ${Math.round(ms/1000)}s`)),ms)}); return Promise.race([p.finally(()=>clearTimeout(t)),timer]); }
+
+  function deckStatus(message, busy=false, ready=false){
+    const status=qs('#lcdStatusText');
+    status.textContent=message;
+    status.classList.toggle('blink',busy);
+    qs('#eqBars').classList.toggle('playing',busy);
+    qs('#eqBars').classList.toggle('ready',ready);
+  }
+  function setYtStatus(message, busy=false, ready=false){
+    qs('#ytStatus').textContent=message;
+    if(qs('.tab[data-tab="yt"]').classList.contains('active')) deckStatus(message || 'YouTube unavailable',busy,ready);
+  }
+  function syncDeckStatus(){
+    if(qs('#go').disabled) { deckStatus('BUILDING ROTATION...',true); return; }
+    if(qs('.tab[data-tab="yt"]').classList.contains('active')){
+      const message=qs('#ytStatus').textContent;
+      if(message) { deckStatus(message, /Resolving|Loading|Building/i.test(message),lastTracks.length>0); return; }
+    }
+    deckStatus(lastTracks.length ? 'ROTATION READY :: '+lastTracks.length+' TRACKS' : 'Waiting for a simulation...',false,lastTracks.length>0);
+  }
 
   /* ===== Tabs ===== */
   function setTab(id){
@@ -210,11 +293,12 @@
       amr.appendChild(vizContainer);
       startViz();
     }
+    syncDeckStatus();
   }
   document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
   /* ===== State ===== */
-  let lastTracks=[]; let resolvedSongIds=[]; let DEV_TOKEN=null;
+  let lastTracks=[]; let resolvedSongIds=[]; let DEV_TOKEN=null; let playlistContext=null;
   let lastToggleTS=0;
   let amPlayLock = false; // For Apple Music play/pause guard
 
@@ -234,7 +318,10 @@
     // Reset relevant UI areas before fetching
     if(player){try{player.destroy();}catch{} player=null;} const screen=qs('#ytScreen');
     const target=document.createElement('div'); target.id='ytp'; screen.replaceChildren(target); qs('#ytOpen').style.display='none'; qs('#ytShare').style.display='none';
-    qs('#playlistCount').textContent='Building…';
+    qs('#playlistIntro').hidden=true;
+    qs('#playlistContainer').hidden=false;
+    qs('#playlistMeta').textContent='DATE: '+body.date+' // '+body.genre.toUpperCase();
+    qs('#playlistCount').textContent='BUILDING…';
     qs('#list').innerHTML='<div class="muted" role="status">Generating…</div>';
     lastTracks=[]; resolvedSongIds=[];
     qs('#amMsg').textContent = ''; qs('#spMsg').textContent = '';
@@ -245,24 +332,25 @@
       const r=await withTimeout(fetch(`${API}/v1/simulate`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}));
       if(!r.ok){ const txt=await r.text().catch(()=> ''); throw new Error(`simulate ${r.status}: ${txt}`); }
       const data=await r.json(); lastTracks=data.tracks||[];
+      playlistContext={date:body.date,genre:body.genre,hours:body.hours};
       const took_ms=Date.now()-t0;
       if(!lastTracks.length){
-        qs('#playlistCount').textContent='0 tracks';
+        qs('#playlistCount').textContent='0 TRACKS';
         qs('#list').innerHTML = '<div class="muted" role="status">No tracks returned. Try a different date/genre.</div>';
         qs('#ytStatus').textContent=''; qs('#ytErr').textContent='No tracks returned.';
         qs('#amMsg').textContent='No tracks returned.';
         qs('#spMsg').textContent='No tracks returned.';
-		const query = `${qs('#date').value} - ${qs('#genre').value}`;
+		const query = `${playlistContext?.date || qs('#date').value} - ${playlistContext?.genre || qs('#genre').value}`;
 		TDTM.track('search_zero_results',{query,genre:qs('#genre').value,result_count:0,took_ms});
         return false;
       }
       renderList(lastTracks);
-	  const query = `${qs('#date').value} - ${qs('#genre').value}`;
+	  const query = `${playlistContext?.date || qs('#date').value} - ${playlistContext?.genre || qs('#genre').value}`;
       TDTM.track('search_results',{query,genre:qs('#genre').value,result_count:lastTracks.length,took_ms});
       return true;
     }catch(err){
       const took_ms=Date.now()-t0;
-      qs('#playlistCount').textContent='0 tracks';
+      qs('#playlistCount').textContent='0 TRACKS';
       const errorBox=document.createElement('div');
       errorBox.className='err'; errorBox.setAttribute('role','status');
       errorBox.textContent='Error generating list: '+(err.message || String(err));
@@ -277,12 +365,14 @@
 
   async function simulate(){
     const btn = qs('#go');
-    btn.disabled = true; btn.textContent = 'Building…';
+    btn.disabled = true; qs('#goLabel').textContent = 'BUILDING…';
+    deckStatus('BUILDING ROTATION...',true);
     qs('#ytStatus').textContent='Building…'; qs('#ytErr').textContent='';
     qs('#amMsg').textContent='Building playlist…'; qs('#spMsg').textContent='Building playlist…';
 
     const success = await fetchSimulation();
-    btn.disabled = false; btn.textContent = 'Generate';
+    btn.disabled = false; qs('#goLabel').textContent = 'GENERATE';
+    deckStatus(success ? 'ROTATION READY :: '+lastTracks.length+' TRACKS' : (qs('#ytErr').textContent==='No tracks returned.'?'NO TRACKS RETURNED':'SIMULATION FAILED'),false,success);
 
     if(success){
       qs('#amCreate').style.display = localStorage.getItem('appleMusicUserToken') ? 'inline-block' : 'none';
@@ -299,7 +389,7 @@
 
   async function buildYtPlayer(tracks){
      if(!tracks?.length) return;
-    qs('#ytStatus').textContent='Resolving YouTube videos…'; qs('#ytErr').textContent='';
+    setYtStatus('Resolving YouTube videos…',true); qs('#ytErr').textContent='';
     try {
       const r = await withTimeout(fetch(`${API}/v1/yt/resolve`, {
         method: 'POST', headers: {'content-type': 'application/json'},
@@ -309,7 +399,7 @@
       const {ids} = await r.json();
       if(!ids?.length) throw new Error('No YouTube videos found for this playlist.');
 
-      qs('#ytStatus').textContent='Loading player…';
+      setYtStatus('Loading player…',true);
       if(player){try{player.destroy();}catch{} player=null;} const screen=qs('#ytScreen');
     const target=document.createElement('div'); target.id='ytp'; screen.replaceChildren(target);
 
@@ -321,7 +411,7 @@
         playerVars: { playlist: ids.join(','), autoplay: 1, controls: 1, loop: 1 },
         events: {
           'onReady': () => {
-            qs('#ytStatus').textContent = `Playing ${ids.length} videos.`;
+            setYtStatus(`YouTube queue ready :: ${ids.length} videos`,false,true);
 
             // Try to extract the TLGG playlist ID from the player's video URL
             let plUrl = `https://www.youtube.com/playlist?list=${ids.join(',')}`;
@@ -333,7 +423,7 @@
                 if (listParam && listParam.startsWith('TLGG')) {
                   // Found a temporary YouTube playlist ID - use it for shareable link
                   plUrl = `https://www.youtube.com/playlist?list=${listParam}`;
-                  qs('#ytStatus').textContent = `Playing ${ids.length} videos. Shareable link ready!`;
+                  setYtStatus(`YouTube queue ready :: ${ids.length} videos`,false,true);
                 }
               }
             } catch (e) {
@@ -344,31 +434,40 @@
             qs('#ytOpen').style.display = 'inline-block';
             qs('#ytShare').style.display = 'inline-block';
           },
-          'onError': (e) => { qs('#ytErr').textContent = `Youtubeer Error: ${e.data}`; }
+          'onError': (e) => { qs('#ytErr').textContent = `YouTube error: ${e.data}`; setYtStatus('YOUTUBE PLAYER ERROR'); }
         }
       });
     } catch(err) {
-      qs('#ytStatus').textContent=''; qs('#ytErr').textContent=err.message||String(err);
+      setYtStatus('YOUTUBE UNAVAILABLE'); qs('#ytErr').textContent=err.message||String(err);
     }
   }
 
   function renderList(rows){
     const count=Math.min(rows?.length || 0,500);
-    qs('#playlistCount').textContent=count+' '+(count===1?'track':'tracks');
+    const context=playlistContext || {date:qs('#date').value,genre:qs('#genre').value};
+    qs('#playlistIntro').hidden=true;
+    qs('#playlistContainer').hidden=false;
+    qs('#playlistMeta').textContent='DATE: '+context.date+' // '+String(context.genre).toUpperCase();
+    qs('#playlistCount').textContent=count+' '+(count===1?'TRACK':'TRACKS');
     if(!count){ qs('#list').innerHTML='<div class="muted">No tracks.</div>'; return; }
     const frag=document.createDocumentFragment();
-    rows.slice(0,500).forEach(t=>{
-      const d=document.createElement('div'); d.className='row';
-      const time=document.createElement('div'); time.className='ts';
-      time.textContent=String(t.timestamp || '').replace('T',' ');
-      const name=document.createElement('div'); name.className='track-name';
-      const artist=document.createElement('strong'); artist.textContent=t.artist || '';
-      const title=document.createElement('em'); title.textContent=t.title || '';
-      name.append(artist, ' — ', title);
-      const rank=document.createElement('div'); rank.className='rank';
-      rank.textContent=t.source_rank == null ? '' : 'Rank '+t.source_rank;
-      d.append(time,name,rank);
-      frag.appendChild(d);
+    rows.slice(0,500).forEach((t,i)=>{
+      const d=document.createElement('div'); d.className='pl-track';
+      const name=document.createElement('span'); name.className='pl-track-name';
+      name.textContent=(i+1)+'. '+(t.artist||'')+' - '+(t.title||'');
+      const time=document.createElement('span'); time.className='pl-track-time';
+      const stamp=String(t.timestamp||'').replace('T',' ');
+      const clock=stamp.match(/\d{2}:\d{2}/);
+      time.textContent=clock ? clock[0] : stamp;
+      if(stamp) time.title=stamp;
+      if(stamp) time.setAttribute('aria-label',stamp);
+      if(stamp && context.date && stamp.slice(0,10)!==context.date) time.textContent=stamp.slice(0,10)+' '+time.textContent;
+      if(t.source_rank != null){
+        const rank=document.createElement('span');
+        rank.className='pl-track-rank'; rank.textContent='#'+t.source_rank;
+        time.appendChild(rank);
+      }
+      d.append(name,time); frag.appendChild(d);
     });
     qs('#list').replaceChildren(frag);
   }
@@ -464,7 +563,7 @@
     const t0 = Date.now();
     TDTM.track('export_attempt',{provider:'apple',num_tracks:lastTracks.length});
     try{
-      const name=`TapeDeckTimeMachine - ${qs('#date').value} - ${qs('#genre').value}`;
+      const name=`TapeDeckTimeMachine - ${playlistContext?.date || qs('#date').value} - ${playlistContext?.genre || qs('#genre').value}`;
       const r=await withTimeout(fetch(`${API}/v1/apple/create-playlist`,{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({userToken,name,tracks:lastTracks.map(t=>({artist:t.artist,title:t.title}))})}));
       if(!r.ok){ const j=await r.json().catch(()=>({detail:'Unknown error during create'})); throw new Error(j.detail||`Create failed with status ${r.status}`); }
@@ -587,7 +686,7 @@
     const loop=()=>{
       if(vizRAF === null) return;
       const w=c.width,h=c.height; ctx.clearRect(0,0,w,h);
-      const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,'#ffca80'); g.addColorStop(.35,'#9afc8d'); g.addColorStop(1,'#438b69'); ctx.fillStyle=g;
+      const g=ctx.createLinearGradient(0,0,0,h); g.addColorStop(0,'#ff2a2a'); g.addColorStop(.25,'#ffb000'); g.addColorStop(.55,'#00ff41'); g.addColorStop(1,'#00ff41'); ctx.fillStyle=g;
       const bars=48,pad=6; for(let i=0;i<bars;i++){ const p=i/(bars-1); const phase=t*0.05+i*0.35; const amp=(Math.sin(phase)+1)/2;
         const ease=0.8-Math.abs(p-0.5); const hBar=(amp*ease)*h*0.9+6; const bw=(w-pad*(bars+1))/bars; const x=pad+i*(bw+pad); const y=h-hBar;
         ctx.fillRect(x,y,bw,hBar); ctx.globalAlpha=0.08; ctx.fillRect(x,y-12,bw,hBar+24); ctx.globalAlpha=1; }
@@ -646,7 +745,7 @@
       const savedList = localStorage.getItem('td_lastTracks');
       if (savedList && !lastTracks.length) {
         lastTracks = JSON.parse(savedList) || [];
-        if (lastTracks.length) renderList(lastTracks);
+
       }
       const savedForm = localStorage.getItem('td_form');
       if (savedForm) {
@@ -656,7 +755,9 @@
         if (f?.hours) qs('#hours').value = String(f.hours);
         if (f?.gap) qs('#gap').value = String(f.gap);
         if (typeof f.seed !== 'undefined') qs('#seed').value = f.seed ?? '';
+        if (f.playlistContext) playlistContext=f.playlistContext;
       }
+      if(lastTracks.length) renderList(lastTracks);
     } catch (e) { console.warn('Restore failed', e); }
     localStorage.removeItem('td_lastTracks');
     localStorage.removeItem('td_form');
@@ -672,7 +773,7 @@
   /* ===== YouTube Share Function ===== */
   async function shareYouTubePlaylist() {
     const url = qs('#ytOpen').href;
-    const title = `TapeDeck Time Machine - ${qs('#date').value} - ${qs('#genre').value}`;
+    const title = `TapeDeck Time Machine - ${playlistContext?.date || qs('#date').value} - ${playlistContext?.genre || qs('#genre').value}`;
     const text = `Check out this playlist I made with TapeDeck Time Machine!`;
 
     qs('#ytShareMsg').textContent = '';
@@ -727,7 +828,8 @@
           genre: qs('#genre').value,
           hours: qs('#hours').value,
           gap: qs('#gap').value,
-          seed: qs('#seed').value
+          seed: qs('#seed').value,
+          playlistContext
         }));
       } catch (e) { console.warn('Failed to save state before Spotify login', e); }
       window.location.href = `${API}/v1/spotify/login`;
@@ -746,7 +848,7 @@
       const t0 = Date.now();
       TDTM.track('export_attempt',{provider:'spotify',num_tracks:lastTracks.length});
       try {
-          const name = `TapeDeckTimeMachine - ${qs('#date').value} - ${qs('#genre').value}`;
+          const name = `TapeDeckTimeMachine - ${playlistContext?.date || qs('#date').value} - ${playlistContext?.genre || qs('#genre').value}`;
           const body = { accessToken: token, name: name, tracks: lastTracks.map(t => ({ artist: t.artist, title: t.title })) };
           const r = await withTimeout(fetch(`${API}/v1/spotify/create-playlist`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), NET_TIMEOUT_MS);
 

@@ -22,58 +22,87 @@
 <meta property="twitter:description" content="Rewind the radio you grew up with. Generate playlists from any date and genre.">
 <meta property="twitter:image" content="https://tapedecktimemachine.com/AppIcon.png">
 
-<link rel="stylesheet" href="/retro.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=VT323&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/retro.css">
 </head>
-<body class="landing">
-<div class="wrap">
-  <header class="bar">
-    <a class="brand" href="/index.html" aria-label="TapeDeck Time Machine home">
-      <span class="logo" aria-hidden="true">TD</span>
-      <span class="brand-name">TapeDeck Time Machine</span>
-    </a>
-    <nav class="social" aria-label="Creator links">
-      <a href="https://medium.com/@anthony.klemm" target="_blank" rel="noopener">Medium</a>
-      <a href="https://www.linkedin.com/in/anthony-klemm-57886512" target="_blank" rel="noopener">LinkedIn</a>
-    </nav>
-  </header>
-  <main>
-    <section class="panel" aria-labelledby="home-title">
-      <div class="titlebar"><h2>Time machine</h2></div>
-      <div class="hero">
-        <div>
-          <h1 id="home-title">Rewind the radio<br> <span>you grew up with.</span></h1>
-          <p>Pick a date and genre. TapeDeck brings back the hits from that week, builds a radio-style rotation, and lets you keep it as a playlist.</p>
-          <a class="primary" href="/app.html">Open the app</a>
-          <p class="note">Internet required. Apple Music subscription needed to save playlists.</p>
+<body>
+<main class="viewport-shell">
+<section id="landingView">
+
+      <!-- Window 1: TAPEDECK.EXE -->
+      <article class="winamp-window">
+        <div class="winamp-titlebar">
+          <h2 class="winamp-titlebar-text">
+            <span class="titlebar-dot"></span>
+            TAPEDECK.EXE
+          </h2>
+          </div>
+        <div class="winamp-body">
+          <h1 class="landing-hero-title">TapeDeck Time Machine</h1>
+          <div class="retro-links" style="margin-bottom: 12px;">
+            <a href="https://medium.com/@anthony.klemm" class="retro-link" target="_blank" rel="noopener">📝 Medium Blog</a>
+            <a href="https://www.linkedin.com/in/anthony-klemm-57886512" class="retro-link" target="_blank" rel="noopener">💼 LinkedIn</a>
+          </div>
+          <p style="margin-bottom: 16px;">
+            Rewind the radio you grew up with. Pick any date &amp; genre, get a chart-driven rotation, and keep it as a playlist.
+          </p>
+          <a id="openAppBtn" class="btn-primary-retro" href="/app.html">
+            <span class="btn-led" aria-hidden="true"></span>
+            OPEN THE APP
+          </a>
+          <p class="landing-note">
+            Requires internet. Apple Music subscription needed to save playlists.
+          </p>
         </div>
-        <div class="cassette" aria-hidden="true">
-          <div class="cassette-label"><span>TAPEDECK</span><div class="cassette-stripe"></div><div class="reels"><div class="reel"></div><div class="reel"></div></div></div>
+      </article>
+
+      <!-- Window 2: WHAT IT DOES -->
+      <article class="winamp-window">
+        <div class="winamp-titlebar">
+          <h2 class="winamp-titlebar-text">WHAT IT DOES</h2>
+          </div>
+        <div class="winamp-body">
+          <ul class="retro-list">
+            <li>Simulates real radio rotation (no near repeats)</li>
+            <li>Built-in YouTube playback</li>
+            <li>Create Apple Music playlists in one tap</li>
+          </ul>
+          <p class="landing-note" style="margin-top: 0;">
+            No audio is hosted by us. We use official YouTube &amp; Apple Music APIs.
+          </p>
         </div>
-      </div>
-      <div class="features">
-        <div class="feature"><h3>Radio rotation</h3><p>Historical Billboard charts with adjustable repeat gaps.</p></div>
-        <div class="feature"><h3>YouTube</h3><p>Listen directly in the built-in player.</p></div>
-        <div class="feature"><h3>Apple Music</h3><p>Save your custom playlist to your library.</p></div>
-      </div>
+      </article>
+
+      <!-- Window 3: PRIVACY -->
+      <article class="winamp-window">
+        <div class="winamp-titlebar">
+          <h2 class="winamp-titlebar-text">PRIVACY</h2>
+          </div>
+        <div class="winamp-body">
+          <p style="margin-bottom: 10px;">
+            We don't track you across apps. Apple Music tokens are used only to create the playlist you requested.
+          </p>
+          <a href="/privacy/" class="retro-link">Read the privacy policy</a>
+        </div>
+      </article>
+
+      <!-- Window 4: SUPPORT -->
+      <article class="winamp-window">
+        <div class="winamp-titlebar">
+          <h2 class="winamp-titlebar-text">SUPPORT</h2>
+          </div>
+        <div class="winamp-body">
+          <p style="margin-bottom: 10px;">
+            Questions or feedback? We're happy to help.
+          </p>
+          <a href="/support/" class="retro-link">Visit support</a>
+        </div>
+      </article>
+
     </section>
-    <div class="landing-info">
-      <section class="panel">
-        <div class="titlebar"><h2>Privacy</h2></div>
-        <div class="panel-body">
-          <p>We don’t track you across apps. Apple Music tokens are used only to create the playlist you requested.</p>
-          <p><a href="/privacy/">Read the privacy policy</a></p>
-        </div>
-      </section>
-      <section class="panel">
-        <div class="titlebar"><h2>Support</h2></div>
-        <div class="panel-body">
-          <p>Questions or feedback? We’re happy to help.</p>
-          <p><a href="/support/">Visit support</a></p>
-        </div>
-      </section>
-    </div>
-  </main>
-  <footer class="footer"><span>No audio is hosted by us. Playback and playlists use YouTube and Apple Music APIs.</span></footer>
-</div>
+  
+</main>
 </body>
 </html>
