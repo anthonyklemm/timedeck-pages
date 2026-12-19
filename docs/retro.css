@@ -1,0 +1,577 @@
+
+    /* ==========================================================================
+       TAPEDECK TIME MACHINE — WINAMP / Y2K RETRO THEME
+       Modular CSS designed for easy copy-paste into your existing stylesheet
+       ========================================================================== */
+
+    :root {
+      --bg-base: #12151c;
+      --win-bg: #1e222b;
+      --win-surface: #262b36;
+      --bevel-light: #5a6275;
+      --bevel-dark: #0a0c10;
+      --titlebar-grad: linear-gradient(90deg, #1f2b4d 0%, #304578 50%, #1f2b4d 100%);
+      --lcd-bg: #000000;
+      --neon-green: #00ff41;
+      --neon-amber: #ffb000;
+      --retro-cyan: #00ffff;
+      --text-main: #d8dee9;
+      --text-muted: #9aa5b8;
+      --font-pixel: 'VT323', monospace;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-body: Tahoma, Verdana, system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      /* Subtle CRT scanlines + faint pixel grid (zero external images) */
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.28) 0px,
+          rgba(0, 0, 0, 0.28) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(90deg, rgba(48, 69, 120, 0.08) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(48, 69, 120, 0.08) 1px, transparent 1px);
+      background-size: 100% 3px, 24px 24px, 24px 24px;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 48px;
+
+    }
+
+    /* ---------- Viewport Container (Mobile vs Desktop Preview) ---------- */
+    .viewport-shell {
+      width: 100%;
+      max-width: 720px;
+      margin: 16px auto 0;
+      padding: 0 12px;
+      
+    }
+
+
+
+    /* ---------- Classic Winamp Beveled Window ---------- */
+    .winamp-window {
+      background: var(--win-bg);
+      border-top: 2px solid var(--bevel-light);
+      border-left: 2px solid var(--bevel-light);
+      border-right: 2px solid var(--bevel-dark);
+      border-bottom: 2px solid var(--bevel-dark);
+      border-radius: 2px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .winamp-titlebar {
+      background: var(--titlebar-grad);
+      padding: 5px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--bevel-dark);
+      user-select: none;
+    }
+
+    .winamp-titlebar-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e6eefc;
+      text-shadow: 1px 1px 0 #0a0c10;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .titlebar-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--neon-green);
+      box-shadow: 0 0 6px var(--neon-green);
+      display: inline-block;
+    }
+
+
+
+    .winamp-body {
+      padding: 14px;
+    }
+
+    /* ---------- App Header ---------- */
+    .app-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 2px 2px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .td-badge {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #2d3852 0%, #161b26 100%);
+      border-top: 2px solid var(--bevel-light);
+      border-left: 2px solid var(--bevel-light);
+      border-right: 2px solid var(--bevel-dark);
+      border-bottom: 2px solid var(--bevel-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-pixel);
+      font-size: 24px;
+      color: var(--neon-green);
+      text-shadow: 0 0 8px rgba(0, 255, 65, 0.55);
+      letter-spacing: 1px;
+    }
+
+    .brand-title {
+      font-family: var(--font-pixel);
+      font-size: 30px;
+      line-height: 1;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+      text-shadow: 2px 2px 0 #0a0c10;
+    }
+
+    .retro-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    a.retro-link {
+      color: var(--retro-cyan);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    a.retro-link:hover {
+      color: #ffffff;
+      background: rgba(0, 255, 255, 0.14);
+    }
+
+    /* ---------- Form Controls & LCD Inputs ---------- */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .retro-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.06em;
+    }
+
+    .lcd-input {
+      width: 100%;
+      min-height: 40px;
+      background: var(--lcd-bg);
+      color: var(--neon-green);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      padding: 8px 10px;
+      border-top: 2px solid var(--bevel-dark);
+      border-left: 2px solid var(--bevel-dark);
+      border-right: 2px solid var(--bevel-light);
+      border-bottom: 2px solid var(--bevel-light);
+      border-radius: 1px;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    .lcd-input:focus {
+      box-shadow: inset 0 0 0 1px var(--neon-green);
+    }
+
+    .lcd-input::placeholder {
+      color: rgba(0, 255, 65, 0.35);
+    }
+
+    /* Collapsible Advanced Seed Toggle */
+    details.retro-details {
+      margin-bottom: 14px;
+      background: #171a22;
+      border: 1px solid #2e3545;
+      padding: 6px 10px;
+    }
+
+    details.retro-details summary {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--neon-amber);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    details.retro-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.retro-details[open] .details-content {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #333b4d;
+    }
+
+    /* ---------- Chunky Tactile Winamp Buttons ---------- */
+    .btn-primary-retro {
+      width: 100%;
+      min-height: 46px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #0a0c10;
+      background: linear-gradient(180deg, #d7dde8 0%, #9fa9bc 50%, #8691a6 100%);
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #1b202b;
+      border-bottom: 2px solid #1b202b;
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 2px 0 #000000;
+      transition: transform 0.05s, filter 0.1s;
+    }
+
+    .btn-primary-retro:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary-retro:active {
+      border-top: 2px solid #1b202b;
+      border-left: 2px solid #1b202b;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      transform: translateY(1px);
+    }
+
+    .btn-led {
+      width: 8px;
+      height: 8px;
+      background: #00cc33;
+      border: 1px solid #0a0c10;
+      box-shadow: 0 0 6px #00ff41;
+      display: inline-block;
+    }
+
+    /* Compact 3-Column EQ/PL Style Streaming Buttons */
+    .service-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-mini-retro {
+      min-height: 38px;
+      padding: 6px 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #e2e8f0;
+      background: linear-gradient(180deg, #32394a 0%, #222733 100%);
+      border-top: 2px solid var(--bevel-light);
+      border-left: 2px solid var(--bevel-light);
+      border-right: 2px solid var(--bevel-dark);
+      border-bottom: 2px solid var(--bevel-dark);
+      border-radius: 1px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-mini-retro:hover {
+      color: var(--neon-green);
+    }
+
+    .btn-mini-retro:active {
+      border-top: 2px solid var(--bevel-dark);
+      border-left: 2px solid var(--bevel-dark);
+      border-right: 2px solid var(--bevel-light);
+      border-bottom: 2px solid var(--bevel-light);
+    }
+
+    /* ---------- Winamp LCD Status Readout & Equalizer ---------- */
+    .lcd-status-panel {
+      background: var(--lcd-bg);
+      border-top: 2px solid var(--bevel-dark);
+      border-left: 2px solid var(--bevel-dark);
+      border-right: 2px solid var(--bevel-light);
+      border-bottom: 2px solid var(--bevel-light);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+    }
+
+    .lcd-status-text {
+      font-family: var(--font-pixel);
+      font-size: 20px;
+      color: var(--neon-green);
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 6px rgba(0, 255, 65, 0.45);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .lcd-status-text.blink {
+      animation: lcdPulse 1.6s infinite;
+    }
+
+    @keyframes lcdPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.72; }
+    }
+
+    /* Fake CSS Equalizer Bars */
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .eq-bar {
+      width: 4px;
+      height: 3px;
+      background: linear-gradient(to top, #00ff41 0%, #00ff41 55%, #ffb000 80%, #ff2a2a 100%);
+      transition: height 0.15s ease;
+    }
+
+    .eq-bars.playing .eq-bar:nth-child(1) { animation: eqBounce 0.55s ease-in-out infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(2) { animation: eqBounce 0.42s ease-in-out 0.1s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(3) { animation: eqBounce 0.65s ease-in-out 0.2s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(4) { animation: eqBounce 0.38s ease-in-out 0.05s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(5) { animation: eqBounce 0.58s ease-in-out 0.15s infinite alternate; }
+    .eq-bars.playing .eq-bar:nth-child(6) { animation: eqBounce 0.48s ease-in-out 0.25s infinite alternate; }
+
+    @keyframes eqBounce {
+      0% { height: 4px; }
+      50% { height: 14px; }
+      100% { height: 22px; }
+    }
+
+    /* ---------- Winamp Playlist Editor Box ---------- */
+    .playlist-intro {
+      color: var(--text-main);
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .playlist-intro strong {
+      color: #ffffff;
+    }
+
+    .winamp-playlist {
+      background: var(--lcd-bg);
+      border-top: 2px solid var(--bevel-dark);
+      border-left: 2px solid var(--bevel-dark);
+      border-right: 2px solid var(--bevel-light);
+      border-bottom: 2px solid var(--bevel-light);
+      padding: 6px 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .pl-header-meta {
+      padding: 4px 10px 8px;
+      border-bottom: 1px dashed #1f3d28;
+      color: var(--neon-amber);
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .pl-track {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      color: var(--neon-green);
+    }
+
+    .pl-track:hover {
+      background: #0d2114;
+    }
+
+    .pl-track.selected {
+      background: #1a3366;
+      color: #ffffff;
+    }
+
+    .pl-track-name {
+      overflow: hidden;
+      overflow-wrap: anywhere;
+    }
+
+    .pl-track-time {
+      flex-shrink: 0;
+      color: #88ffaa;
+    }
+
+    .pl-track.selected .pl-track-time {
+      color: #ffffff;
+    }
+
+    /* ---------- Landing Page Specific ---------- */
+    .landing-hero-title {
+      font-family: var(--font-pixel);
+      font-size: 38px;
+      line-height: 1;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #0a0c10;
+      margin-bottom: 10px;
+    }
+
+    .landing-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .retro-list {
+      list-style: none;
+      margin-bottom: 12px;
+    }
+
+    .retro-list li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 6px;
+      font-size: 13.5px;
+    }
+
+    .retro-list li::before {
+      content: "►";
+      position: absolute;
+      left: 0;
+      color: var(--neon-green);
+      font-size: 10px;
+      top: 3px;
+    }
+
+    /* Utility */
+    .hidden {
+      display: none !important;
+    }
+  
+/* Production integration: preserve the sample's dimensions and styling. */
+:root { color-scheme: dark; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--retro-cyan); outline-offset: 2px; }
+a.td-badge { text-decoration: none; }
+.winamp-titlebar::after { content: ""; flex: 0 0 26px; height: 8px; opacity: .65; background: repeating-linear-gradient(0deg, #8592aa 0 1px, #121923 1px 2px, transparent 2px 4px); }
+.winamp-titlebar-text { min-width: 0; line-height: 1.25; }
+.btn-primary-retro { text-decoration: none; }
+.btn-primary-retro:disabled { opacity: .65; cursor: wait; }
+.btn-mini-retro:disabled, .btn:disabled { opacity: .6; cursor: not-allowed; }
+.btn-mini-retro.active { background: #151921; color: var(--neon-green); border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark); }
+.lcd-input { min-width: 0; max-width: 100%; }
+.form-row-2 { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.form-row-2 > div { min-width: 0; }
+.service-row { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.lcd-status-text { min-width: 0; overflow-wrap: anywhere; white-space: normal; line-height: 1.05; }
+.eq-bars.ready .eq-bar:nth-child(1) { height: 8px; }
+.eq-bars.ready .eq-bar:nth-child(2) { height: 15px; }
+.eq-bars.ready .eq-bar:nth-child(3) { height: 21px; }
+.eq-bars.ready .eq-bar:nth-child(4) { height: 13px; }
+.eq-bars.ready .eq-bar:nth-child(5) { height: 18px; }
+.eq-bars.ready .eq-bar:nth-child(6) { height: 7px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.provider-panes { display: grid; gap: 8px; grid-template-columns: minmax(0,1fr); }
+.provider-panes:not([hidden]) { margin-top: 0; }
+.box { padding: 10px; min-width: 0; background: #171a22; border: 1px solid #333b4d; }
+.box:not([style*="display:none"]):not([style*="display: none"]) { margin-top: 10px; }
+#pane-yt { border: 0; background: transparent; padding: 0; grid-column: 1/-1; margin-top: 0; }
+#pane-yt:has(.yt-screen:empty):has(.yt-actions:empty) { margin-top: 0; }
+.yt-screen:has(div#ytp:empty) { display: none; }
+.yt-screen:has(iframe) { margin-top: 10px; }
+#ytp { display: block; width: 100%; max-width: 100%; }
+iframe#ytp, #ytp iframe { width: 100%; height: auto; aspect-ratio: 16/9; display: block; border: 0; }
+.yt-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.muted { color: var(--text-muted); }
+.err { color: #ff9c99; overflow-wrap: anywhere; }
+#ytErr:not(:empty), #ytShareMsg:not(:empty) { margin-top: 8px; }
+.btn, .mini .icon, .mini .open { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 6px 9px; font: 700 11px/1.4 var(--font-mono); color: var(--text-main); background: linear-gradient(180deg,#32394a,#222733); border: 2px solid var(--bevel-light); border-right-color: var(--bevel-dark); border-bottom-color: var(--bevel-dark); border-radius: 1px; cursor: pointer; text-decoration: none; }
+.btn:hover, .mini .icon:hover, .mini .open:hover { color: var(--neon-green); }
+.yt-actions .btn { margin-top: 8px; }
+#amMsg, #spMsg { overflow-wrap: anywhere; font-size: 12px; }
+.mini { display: none; padding: 10px; margin-top: 10px; background: var(--lcd-bg); border: 1px solid #333b4d; }
+.np { display: flex; flex-wrap: wrap; gap: 8px; }
+.np-text { flex: 1 1 100%; color: var(--neon-green); overflow-wrap: anywhere; }
+.np-text .artist { color: var(--text-muted); font-size: 12px; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; }
+#viz { width: 100%; height: 100px; display: block; background: #000; border: 1px solid #333b4d; }
+#side-viz .muted { font-size: 11px; font-family: var(--font-mono); }
+.winamp-playlist[hidden], #playlistIntro[hidden], .provider-panes[hidden] { display: none !important; }
+.pl-header-meta { gap: 10px; align-items: start; }
+#playlistMeta { overflow-wrap: anywhere; min-width: 0; }
+#playlistCount { flex-shrink: 0; text-align: right; }
+#list { max-height: 420px; overflow: auto; scrollbar-color: #5a6275 #161922; }
+#list > .err, #list > .muted { display: block; padding: 8px 10px; }
+.pl-track { cursor: default; gap: 8px; }
+.pl-track-name { min-width: 0; flex: 1; white-space: normal; line-height: 1.35; }
+.pl-track-time { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-size: 11px; }
+.pl-track-rank { color: var(--neon-amber); font-size: 10px; }
+@media (min-width: 560px) { .provider-panes { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
+@media (max-width: 360px) { .brand-title { font-size: 27px; } .btn-mini-retro { font-size: 10px; } .winamp-body { padding: 12px; } .winamp-titlebar-text { font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .lcd-status-text.blink, .eq-bars.playing .eq-bar { animation: none !important; } }
