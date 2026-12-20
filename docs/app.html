@@ -30,7 +30,7 @@
   <script>
     window.dataLayer=window.dataLayer||[];
     function gtag(){dataLayer.push(arguments)}
-    gtag('js',new Date()); gtag('config','G-HPZT6BMJVD');
+    gtag('js',new Date()); gtag('config','G-HPZT6BMJVD',{page_location:location.origin+location.pathname+location.search});
   </script>
 
   <script src="/analytics-client.js"></script>
@@ -40,6 +40,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=VT323&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/retro.css">
+  <link rel="stylesheet" href="/cassette-share.css">
 </head>
 <body>
 <main class="viewport-shell">
@@ -65,6 +66,7 @@
           </div>
 
         <div class="winamp-body">
+          <p id="sharedPresetNotice" class="shared-preset-notice" role="status" hidden></p>
           <!-- Date Input -->
           <div class="form-group">
             <label for="date" class="retro-label">Date</label>
@@ -212,6 +214,29 @@
               <span id="playlistMeta"></span>
               <span id="playlistCount">0 TRACKS</span>
             </div>
+            <details id="cassetteSharePanel" class="cassette-share" hidden>
+              <summary>SHARE YOUR CASSETTE</summary>
+              <div class="cassette-share-body">
+                <div class="cassette-share-edit">
+                  <label for="cassetteLabel">Cassette label (optional)</label>
+                  <input id="cassetteLabel" class="lcd-input" type="text" maxlength="48" autocomplete="off">
+                </div>
+                <div class="cassette-canvas-wrap">
+                  <canvas id="cassetteCanvas" width="1080" height="1350" role="img" aria-label="Personalized cassette artwork">Use the download button to save your cassette image.</canvas>
+                </div>
+                <div class="cassette-share-buttons">
+                  <button id="cassetteShare" type="button" class="btn-mini-retro" hidden>Share cassette</button>
+                  <button id="cassetteDownload" type="button" class="btn-mini-retro" disabled>Download PNG</button>
+                  <button id="cassetteCopy" type="button" class="btn-mini-retro" disabled>Copy link</button>
+                </div>
+                <div class="cassette-share-link">
+                  <label for="cassetteLink">Playlist link</label>
+                  <input id="cassetteLink" class="lcd-input" type="url" readonly spellcheck="false">
+                </div>
+                <p class="cassette-share-help">Share the image with this link. It includes your date, genre, duration, repeat gap and seed, but not your custom label. Recipients can press Generate to recreate the rotation.</p>
+                <p id="cassetteStatus" class="cassette-share-status" role="status" aria-live="polite"></p>
+              </div>
+            </details>
             <div id="list"></div>
           </div>
         </div>
@@ -221,9 +246,15 @@
     
 </main>
 
+<script src="/cassette-share.js"></script>
 <script>
   /* ===== Helpers & config ===== */
   const qs = s => document.querySelector(s);
+  // Sharing must not prevent playlist generation if the image renderer is unavailable.
+  let cassetteUI={clear(){},update(){}};
+  try { if(window.TapeDeckCassette) cassetteUI=window.TapeDeckCassette.mount(document); }
+  catch(e) { console.warn('Cassette sharing unavailable',e); }
+  function clearCassette(){try{cassetteUI.clear();}catch(e){console.warn('Cassette reset failed',e);}}
   const API = new URLSearchParams(location.search).get('api') || 'https://timedeck-api.onrender.com';
   const NET_TIMEOUT_MS = 180000;
   const sleep = (ms)=>new Promise(r=>setTimeout(r,ms));
@@ -299,6 +330,10 @@
 
 
 
+    clearCassette();
+    playlistContext=null;
+    qs('#sharedPresetNotice').hidden=true;
+
     // Reset relevant UI areas before fetching
     if(player){try{player.destroy();}catch{} player=null;} const screen=qs('#ytScreen');
     const target=document.createElement('div'); target.id='ytp'; screen.replaceChildren(target); qs('#ytOpen').style.display='none'; qs('#ytShare').style.display='none';
@@ -316,7 +351,7 @@
       const r=await withTimeout(fetch(`${API}/v1/simulate`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}));
       if(!r.ok){ const txt=await r.text().catch(()=> ''); throw new Error(`simulate ${r.status}: ${txt}`); }
       const data=await r.json(); lastTracks=data.tracks||[];
-      playlistContext={date:body.date,genre:body.genre,hours:body.hours};
+      playlistContext={date:body.date,genre:body.genre,hours:body.hours,repeat_gap_min:body.repeat_gap_min,seed:body.seed || "97"};
 
       if(!lastTracks.length){
         qs('#playlistCount').textContent='0 TRACKS';
@@ -432,7 +467,7 @@
     qs('#playlistContainer').hidden=false;
     qs('#playlistMeta').textContent='DATE: '+context.date+' // '+String(context.genre).toUpperCase();
     qs('#playlistCount').textContent=count+' '+(count===1?'TRACK':'TRACKS');
-    if(!count){ qs('#list').innerHTML='<div class="muted">No tracks.</div>'; return; }
+    if(!count){ clearCassette(); qs('#list').innerHTML='<div class="muted">No tracks.</div>'; return; }
     const frag=document.createDocumentFragment();
     rows.slice(0,500).forEach((t,i)=>{
       const d=document.createElement('div'); d.className='pl-track';
@@ -453,6 +488,8 @@
       d.append(name,time); frag.appendChild(d);
     });
     qs('#list').replaceChildren(frag);
+    try { cassetteUI.update(playlistContext,rows); }
+    catch(e) { clearCassette(); console.warn('Cassette preview failed',e); }
   }
 
   /* ===== MusicKit setup ===== */
@@ -744,6 +781,24 @@
     localStorage.removeItem('td_lastTracks');
     localStorage.removeItem('td_form');
 
+    // A shared cassette only prefills the controls: no automatic playback or API call.
+    if(!switchToSpotifyTab && !lastTracks.length && window.TapeDeckCassette){
+      const preset=window.TapeDeckCassette.readPreset(location.hash);
+      const notice=qs('#sharedPresetNotice');
+      if(preset){
+        qs('#date').value=preset.date;
+        qs('#genre').value=preset.genre;
+        qs('#hours').value=String(preset.hours);
+        qs('#gap').value=String(preset.repeat_gap_min);
+        qs('#seed').value=preset.seed;
+        notice.textContent='Shared cassette loaded. Press Generate to recreate the rotation, or adjust the controls first.';
+        notice.hidden=false;
+      } else if(params.get('cassette')==='1'){
+        notice.textContent='This shared cassette link is incomplete. Choose a date and genre to make your own.';
+        notice.hidden=false;
+      }
+    }
+
     // Set initial tab
     setTab(switchToSpotifyTab ? 'sp' : 'yt');
     if (qs('.tab[data-tab="am"]').classList.contains('active') || qs('.tab[data-tab="sp"]').classList.contains('active')) {
@@ -872,3 +927,4 @@
 
 </body>
 </html>
+
