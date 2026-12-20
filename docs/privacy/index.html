@@ -22,7 +22,7 @@
     <ul>
       <li><strong>Apple Music User Token</strong> (via MusicKit). Used solely to create the playlist you request. We do not store it long-term.</li>
       <li><strong>Spotify Access Token</strong> (via Spotify OAuth). We use this to get your Spotify User ID and create playlists. This token is stored in your browser's <code>localStorage</code> to keep you signed in, but is not stored on our servers.</li>
-      <li><strong>Usage analytics</strong> (page views/events) via Google Analytics to improve the product. No cross-app tracking.</li>
+      <li><strong>Usage analytics.</strong> Our first-party dashboard measures page visits, coarse device and referral categories, playlist generation outcomes, requested decades and genres, and music service actions. Random browser and session identifiers help estimate visitors without requiring an account. New analytics records do not include exact selected dates, full referral URLs, credentials or raw error messages. Legacy analytics used a different format; historical results are shown only in aggregate. The app also uses Google Analytics.</li>
     </ul>
 
     <h2>Data we do not collect</h2>
@@ -38,10 +38,14 @@
       <li>Diagnose reliability issues and improve features.</li>
     </ul>
 
+    <h2>Public statistics</h2>
+    <p>Our <a href="/analytics">community analytics dashboard</a> publishes aggregate usage and service reliability statistics, not individual activity, browser identifiers, or exact historical search dates. Infrastructure logs are separate from the public dashboard.</p>
     <h2>Sharing</h2>
     <p>We do not sell your data. We use service providers (e.g., Apple Music APIs, **Spotify APIs**, YouTube iframe, Google Analytics) to deliver features.</p>
 
     <h2>Your choices</h2>
+    <p><label><input id="analytics-choice" type="checkbox"> Opt out of first-party analytics on this browser</label></p>
+    <p id="analytics-choice-status" class="muted" role="status">This setting applies to this browser, not Google Analytics or infrastructure logs. We also honor Global Privacy Control and Do Not Track for first-party web analytics.</p>
     <ul>
       <li>You can revoke Apple Music access at any time from Apple Music account settings.</li>
       <li>You can revoke Spotify access at any time from your <a href="http://googleusercontent.com/spotify.com/6" target="_blank" rel="noopener">Spotify Account Apps page</a>.</li>
@@ -55,4 +59,18 @@
     <p>Email: <a href="mailto:privacy@tapedecktimemachine.com">privacy@tapedecktimemachine.com</a></p>
   </div>
 </div>
-<script>document.getElementById('d').textContent=new Date().toISOString().slice(0,10)</script>
+<script>
+document.getElementById('d').textContent=new Date().toISOString().slice(0,10);
+const choice=document.getElementById('analytics-choice');
+const status=document.getElementById('analytics-choice-status');
+try {
+  choice.checked=localStorage.getItem('analytics_opt_out')==='true';
+  choice.addEventListener('change',()=>{
+    try {
+      localStorage.setItem('analytics_opt_out',String(choice.checked));
+      if(choice.checked){localStorage.removeItem('tdtm_uid_v1');localStorage.removeItem('tdtm_sid_v1');}
+      status.textContent=choice.checked?'First-party analytics disabled on this browser. This does not erase earlier data or change other providers.':'First-party analytics enabled, subject to browser privacy signals.';
+    } catch {status.textContent='Could not save your preference. Your browser may block storage.';}
+  });
+} catch {choice.disabled=true;status.textContent='Browser storage is unavailable. First-party web analytics is disabled.';}
+</script>
