@@ -6,6 +6,7 @@
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
   const WIDTH = 1080, HEIGHT = 1350;
+  const SMART_ORIGIN = 'https://timedeck-api.onrender.com';
   const GENRES = ['Alternative','Hot-100','Pop','Rock','Country','R&B/Hip-Hop','Dance/Electronic'];
   const HOURS = [0.5,1,2,3];
   const COLORS = {
@@ -60,6 +61,24 @@
   function cleanLabel(label, fallback) {
     return Array.from(String(label || '').replace(/[\r\n\t]/g,' ').replace(/\s+/g,' ').trim()).slice(0,48).join('') || fallback;
   }
+  function smartPayload(context,tracks,label) {
+    const c=normalizeContext(context);
+    if(!c || !Array.isArray(tracks) || !tracks.length) return null;
+    const count=Math.min(500,tracks.length);
+    const field=(value,fallback)=>Array.from(String(value || '').replace(/\s+/g,' ').trim()).slice(0,80).join('') || fallback;
+    return {...c,label:cleanLabel(label,defaultTitle(c.date)),count,
+      tracks:tracks.slice(0,3).map(t=>({artist:field(t?.artist,'Unknown artist'),title:field(t?.title,'Untitled track')}))};
+  }
+  function validSmartResult(result) {
+    if(!result || typeof result.url!=='string' || !/^https:\/\/timedeck-api\.onrender\.com\/s\/[0-9a-f]{24}$/.test(result.url))return null;
+    if(result.qr_url!==result.url+'/qr.png' || result.preview_url!==result.url+'/preview.png')return null;
+    return {url:result.url,qr_url:result.qr_url,preview_url:result.preview_url};
+  }
+  function socialCaption(context,label,url) {
+    const c=normalizeContext(context);
+    if(!c || typeof url!=='string')return '';
+    return '📼 '+cleanLabel(label,defaultTitle(c.date))+' — '+prettyDate(c.date)+' · '+c.genre+' · '+(c.hours*60)+' min.\nRewind the radio with me or create your own cassette: '+url+'\n#TapeDeckTimeMachine #MusicNostalgia';
+  }
   function rect(ctx,x,y,w,h,r,fill,stroke,sw=1) {
     ctx.beginPath();
     ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
@@ -107,7 +126,7 @@
     }
     circle(ctx,x,y,r*.18,'#121614','#988d75',2);
   }
-  function drawCard(canvas,input,tracks,label) {
+  function drawCard(canvas,input,tracks,label,qrImage=null) {
     const c=normalizeContext(input);
     if(!c || !Array.isArray(tracks) || tracks.length===0) throw new Error('Generate a playlist before making a cassette.');
     const palette=COLORS[c.genre], title=cleanLabel(label,defaultTitle(c.date));
@@ -170,13 +189,21 @@
     tracks.slice(0,3).forEach((track,i)=>{
       const y=986+i*82;
       fitText(ctx,String(i+1).padStart(2,'0'),70,y,60,25,palette.accent,{family:MONO,weight:'bold'});
-      fitText(ctx,track?.title || 'Untitled track',133,y,868,30,'#f4eee0',{weight:'bold',min:22});
-      fitText(ctx,track?.artist || 'Unknown artist',134,y+29,868,21,'#aebbb2',{min:16});
+      fitText(ctx,track?.title || 'Untitled track',133,y,qrImage?655:868,30,'#f4eee0',{weight:'bold',min:22});
+      fitText(ctx,track?.artist || 'Unknown artist',134,y+29,qrImage?655:868,21,'#aebbb2',{min:16});
       line(ctx,70,y+46,1010,y+46,'#38443e',1);
     });
     line(ctx,68,1230,1012,1230,'#67746a',2);
-    fitText(ctx,'Rewind the radio you grew up with.',68,1272,944,27,'#e7e0d1',{weight:'bold'});
-    fitText(ctx,'tapedecktimemachine.com',68,1303,944,25,'#9decab',{family:MONO,weight:'bold'});
+    fitText(ctx,'Rewind the radio you grew up with.',68,1272,qrImage?720:944,27,'#e7e0d1',{weight:'bold'});
+    fitText(ctx,'tapedecktimemachine.com',68,1303,qrImage?720:944,25,'#9decab',{family:MONO,weight:'bold'});
+    if(qrImage){
+      ctx.save();
+      // QR is an existing square PNG; preserve hard, high-contrast module edges.
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(qrImage,807,1096,205,205);
+      ctx.restore();
+      fitText(ctx,'SCAN TO PLAY',909,1317,205,15,'#c4d6c5',{family:MONO,align:'center',weight:'bold',min:13});
+    }
     return {title,context:c,filename:'tapedeck-'+c.date+'-'+c.genre.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png'};
   }
 
@@ -186,23 +213,43 @@
     const $=id=>doc.getElementById(id);
     const canvas=$('cassetteCanvas'), label=$('cassetteLabel'), link=$('cassetteLink');
     const share=$('cassetteShare'), download=$('cassetteDownload'), copy=$('cassetteCopy'), status=$('cassetteStatus');
+    const smartButton=$('cassetteSmart'), smartShare=$('cassetteSmartShare'), smartStatus=$('cassetteSmartStatus');
+    const caption=$('cassetteCaption'), qr=$('cassetteQR'), qrControl=$('cassetteQrControl');
     let c=null, tracks=[], image=null, data=null, revision=0, shareOperation=0, sharing=false;
+    let smart=null, smartRevision=0, smartPending=false, smartAbort=null, qrImage=null, qrRevision=0, qrTimer=null, qrLoading=false;
+    function smartMessage(s){smartStatus.textContent=s;}
+    function resetSmart(){
+      smartRevision++;qrRevision++;clearTimeout(qrTimer);qrLoading=false;
+      if(smartAbort)smartAbort.abort();
+      smartAbort=null;smart=null;smartPending=false;qrImage=null;qr.checked=false;
+      link.value=c?shareUrl(c):'';
+      const field=$('cassetteCaptionText');field.hidden=true;field.value='';
+      smartMessage('');
+    }
     function message(s) {status.textContent=s;}
     function availability(){
-      download.disabled=!image;
-      share.disabled=sharing || !image || typeof navigator.share!=='function';
+      download.disabled=!image || qrLoading;
+      share.disabled=sharing || !image || qrLoading || typeof navigator.share!=='function';
       share.hidden=typeof navigator.share!=='function';
       copy.disabled=!link.value;
+      caption.disabled=!link.value;
+      smartButton.disabled=smartPending || !c || !tracks.length || !!smart;
+      smartButton.textContent=smart?'Smart link ready':smartPending?'Creating smart link…':'Create smart link';
+      smartShare.hidden=!smart || typeof navigator.share!=='function';
+      smartShare.disabled=sharing || !smart;
+      qrControl.hidden=!smart;
+      qr.disabled=!smart;
+
     }
     function clear(){
       revision++;shareOperation++;c=null;tracks=[];image=null;data=null;sharing=false;panel.hidden=true;panel.open=false;
-      link.value='';label.value='';message('');availability();
+      resetSmart();link.value='';label.value='';message('');availability();
     }
     function redraw(){
       if(!c || !tracks.length) return;
       const id=++revision;image=null;availability();message('Preparing image…');
       try {
-        data=drawCard(canvas,c,tracks,label.value);
+        data=drawCard(canvas,c,tracks,label.value,qrImage);
         canvas.setAttribute('aria-label',data.title+' cassette, '+prettyDate(c.date)+', '+c.genre+', '+tracks.length+' tracks');
         canvas.toBlob(blob=>{
           if(id!==revision) return;
@@ -223,11 +270,75 @@
       if(panel.open) redraw();
       else message('');
     }
-    panel.addEventListener('toggle',()=>{if(panel.open && c && !image)redraw();});
-    label.addEventListener('input',redraw);
+    panel.addEventListener('toggle',()=>{if(panel.open && c && !image && !qrLoading)redraw();});
+    label.addEventListener('input',()=>{
+      resetSmart();availability();redraw();
+    });
+    smartButton.addEventListener('click',async()=>{
+      if(!c || !tracks.length || smartPending || smart)return;
+      const payload=smartPayload(c,tracks,label.value);
+      if(!payload)return;
+      const id=++smartRevision, controller=new AbortController();
+      smartAbort=controller;smartPending=true;availability();smartMessage('Creating your public cassette link…');
+      const timeout=setTimeout(()=>controller.abort(),20000);
+      try {
+        const response=await fetch(SMART_ORIGIN+'/v1/cassette/share',{method:'POST',
+          headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',
+          body:JSON.stringify(payload),signal:controller.signal});
+        if(!response.ok)throw Error('Smart link unavailable');
+        const result=validSmartResult(await response.json());
+        if(!result)throw Error('Invalid smart link');
+        if(id!==smartRevision)return;
+        smart=result;link.value=result.url;
+        const manualCaption=$('cassetteCaptionText');manualCaption.hidden=true;manualCaption.value='';
+        smartMessage('Smart link ready. Copy it, share it, or copy the social caption.');
+      }catch(e){
+        if(id===smartRevision)smartMessage('Could not create a smart link. Your regular link, caption and PNG still work. Try again.');
+      }finally{
+        clearTimeout(timeout);
+        if(id===smartRevision){smartPending=false;smartAbort=null;availability();}
+      }
+    });
+    qr.addEventListener('change',()=>{
+      const id=++qrRevision;clearTimeout(qrTimer);qrImage=null;qrLoading=false;
+      if(!qr.checked || !smart){redraw();return;}
+      // The server supplies a QR image only after explicit public-link creation.
+      const img=new Image();img.crossOrigin='anonymous';
+      image=null;qrLoading=true;availability();smartMessage('Preparing the QR code…');
+      img.onload=()=>{
+        if(id!==qrRevision || !qr.checked)return;
+        clearTimeout(qrTimer);qrLoading=false;qrImage=img;redraw();smartMessage('QR code added to your cassette.');
+      };
+      img.onerror=()=>{
+        if(id!==qrRevision)return;
+        clearTimeout(qrTimer);qrLoading=false;qrRevision++;qr.checked=false;redraw();smartMessage('QR code unavailable. You can still share the smart link.');
+      };
+      qrTimer=setTimeout(()=>img.onerror(),15000);
+      img.src=smart.qr_url;
+    });
+    caption.addEventListener('click',async()=>{
+      if(!c || !link.value)return;
+      const text=socialCaption(c,label.value,link.value);
+      try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(text);message('Social caption copied. Paste it into your post.');}
+      catch{
+        // Selectable text rather than silently losing the ready-made caption.
+        const field=$('cassetteCaptionText');field.hidden=false;field.value=text;field.focus();field.select();
+        message('Select and copy your social caption manually.');
+      }
+    });
+    smartShare.addEventListener('click',async()=>{
+      if(!smart || sharing || typeof navigator.share!=='function')return;
+      const op=++shareOperation, id=smartRevision;sharing=true;availability();
+      try {
+        await navigator.share({title:cleanLabel(label.value,defaultTitle(c.date))+' — TapeDeck Time Machine',
+          text:'📼 '+prettyDate(c.date)+' · '+c.genre+' · Recreate my cassette!',url:smart.url});
+        if(id===smartRevision)smartMessage('Smart link handed to your device.');
+      }catch(e){if(id===smartRevision && e?.name!=='AbortError')smartMessage('Native sharing unavailable. Copy the smart link or caption instead.');}
+      finally{if(op===shareOperation){sharing=false;availability();}}
+    });
     link.addEventListener('focus',()=>link.select());
     download.addEventListener('click',()=>{
-      if(!image || !data) return;
+      if(!image || !data || qrLoading) return;
       try {
         const url=URL.createObjectURL(image), a=doc.createElement('a');
         a.href=url;a.download=data.filename;doc.body.appendChild(a);a.click();a.remove();
@@ -241,7 +352,7 @@
       catch{link.focus();link.select();message('Select and copy this link manually.');}
     });
     share.addEventListener('click',async()=>{
-      if(!image || !data || sharing || typeof navigator.share!=='function') return;
+      if(!image || !data || qrLoading || sharing || typeof navigator.share!=='function') return;
       const id=revision, op=++shareOperation;sharing=true;availability();
       try {
         const text='Listen to my TapeDeck Time Machine rotation: '+prettyDate(c.date)+' · '+c.genre+'.';
@@ -263,5 +374,6 @@
     clear();
     return {clear,update};
   }
-  return {WIDTH,HEIGHT,normalizeContext,shareUrl,readPreset,prettyDate,defaultTitle,drawCard,mount};
+  return {WIDTH,HEIGHT,normalizeContext,shareUrl,readPreset,prettyDate,defaultTitle,smartPayload,validSmartResult,socialCaption,drawCard,mount};
 });
+

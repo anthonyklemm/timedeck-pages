@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {normalizeContext,shareUrl,readPreset,drawCard,mount}=require('../docs/cassette-share.js');
+const {normalizeContext,shareUrl,readPreset,smartPayload,validSmartResult,socialCaption,drawCard,mount}=require('../docs/cassette-share.js');
 const base={date:'2002-07-01',genre:'Alternative',hours:1,repeat_gap_min:90,seed:'97'};
 const tracks=[{title:'Drift & Die',artist:'Puddle of Mudd'},{title:'Get Free',artist:'The Vines'},{title:'Sweetness',artist:'Jimmy Eat World'}];
 
@@ -46,10 +46,10 @@ test('rejects incomplete and ambiguous shared presets; ignores unsolicited field
   assert.deepEqual(readPreset(hash+'&api=example&label=other'),base);
 });
 function fakeCanvas(){
-  const drawn=[];
+  const drawn=[],images=[];
   const gradient={addColorStop(){}};
-  const ctx=new Proxy({fillText(text){drawn.push(text);},measureText(text){return{width:String(text).length*18};},createRadialGradient(){return gradient;},createLinearGradient(){return gradient;}},{get(o,k){return k in o?o[k]:()=>{};}});
-  return {drawn,width:0,height:0,getContext(){return ctx;}};
+  const ctx=new Proxy({drawImage(...args){images.push(args);},fillText(text){drawn.push(text);},measureText(text){return{width:String(text).length*18};},createRadialGradient(){return gradient;},createLinearGradient(){return gradient;}},{get(o,k){return k in o?o[k]:()=>{};}});
+  return {drawn,images,width:0,height:0,getContext(){return ctx;}};
 }
 test('image uses actual playlist date, title and first tracks',()=>{
   const canvas=fakeCanvas();
@@ -65,10 +65,10 @@ test('image uses actual playlist date, title and first tracks',()=>{
 });
 function uiFixture(){
   const nodes={};
-  const ids=['cassetteSharePanel','cassetteCanvas','cassetteLabel','cassetteLink','cassetteShare','cassetteDownload','cassetteCopy','cassetteStatus'];
+  const ids=['cassetteSharePanel','cassetteCanvas','cassetteLabel','cassetteLink','cassetteShare','cassetteDownload','cassetteCopy','cassetteStatus','cassetteSmart','cassetteSmartShare','cassetteSmartStatus','cassetteCaption','cassetteCaptionText','cassetteQR','cassetteQrControl'];
   for(const id of ids){
     const listeners={};
-    nodes[id]={value:'',hidden:false,open:false,disabled:false,textContent:'',addEventListener(k,fn){listeners[k]=fn;},fire(k){return listeners[k]?.();},setAttribute(){},focus(){},select(){}};
+    nodes[id]={value:'',checked:false,hidden:false,open:false,disabled:false,textContent:'',addEventListener(k,fn){listeners[k]=fn;},fire(k){return listeners[k]?.();},setAttribute(){},focus(){},select(){}};
   }
   const pending=[];
   Object.assign(nodes.cassetteCanvas,fakeCanvas(),{toBlob(cb){pending.push(cb);}});
@@ -144,4 +144,90 @@ test('native sharing sends PNG and preset; clipboard fallback is available',asyn
     if(descriptor)Object.defineProperty(globalThis,'navigator',descriptor);
     else delete globalThis.navigator;
   }
+});
+
+const smartUrl='https://timedeck-api.onrender.com/s/123456789012abcdefabcdef';
+const smartResponse={url:smartUrl,preview_url:smartUrl+'/preview.png',qr_url:smartUrl+'/qr.png'};
+test('only bounded share fields enter public payload and caption',()=>{
+  const p=smartPayload({...base,api:'SECRET',analytics:{id:'SECRET'}},[...tracks,{title:'Hidden fourth',artist:'SECRET'}],'Summer of 2002');
+  assert.deepEqual(Object.keys(p).sort(),['date','genre','hours','repeat_gap_min','seed','label','count','tracks'].sort());
+  assert.equal(p.count,4);assert.equal(p.tracks.length,3);
+  assert.ok(!JSON.stringify(p).includes('SECRET'));
+  assert.match(socialCaption(base,'Summer of 2002',smartUrl),/Summer of 2002/);
+  assert.match(socialCaption(base,'Summer of 2002',smartUrl),/July 1, 2002/);
+  assert.ok(socialCaption(base,'Summer of 2002',smartUrl).includes(smartUrl));
+  assert.equal(smartPayload(base,[],'nothing'),null);
+});
+test('only trusted immutable link URLs are accepted',()=>{
+  assert.deepEqual(validSmartResult(smartResponse),smartResponse);
+  assert.equal(validSmartResult({...smartResponse,url:'https://malicious.example/s/abc'}),null);
+  assert.equal(validSmartResult({...smartResponse,url:smartUrl+'?foo=bar'}),null);
+  assert.equal(validSmartResult({...smartResponse,qr_url:'https://malicious.example/qr.png'}),null);
+  assert.equal(validSmartResult({...smartResponse,preview_url:'javascript:alert(1)'}),null);
+});
+test('smart creation is explicit; link/QR/caption update and label edit resets them',async()=>{
+  const originalFetch=globalThis.fetch;
+  const originalImage=globalThis.Image;
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'navigator');
+  const calls=[],copied=[],shared=[];
+  let lastImage;
+  try{
+    globalThis.fetch=async(url,opts)=>{calls.push({url,opts});return {ok:true,json:async()=>smartResponse}};
+    globalThis.Image=class {constructor(){lastImage=this;}};
+    Object.defineProperty(globalThis,'navigator',{configurable:true,value:{
+      clipboard:{writeText:async(t)=>copied.push(t)},share:async(d)=>shared.push(d),canShare:()=>true
+    }});
+    const {doc,nodes,pending}=uiFixture();const ui=mount(doc);ui.update(base,tracks);
+    nodes.cassetteSharePanel.open=true;nodes.cassetteSharePanel.fire('toggle');
+    pending[0](new Blob(['normal'],{type:'image/png'}));
+    assert.equal(calls.length,0);
+    assert.equal(nodes.cassetteQR.disabled,true);
+    nodes.cassetteLabel.value='Summer of 2002';nodes.cassetteLabel.fire('input');
+    pending[1](new Blob(['normal'],{type:'image/png'}));
+    assert.equal(calls.length,0);
+    await nodes.cassetteSmart.fire('click');
+    assert.equal(calls.length,1);
+    assert.equal(calls[0].url,'https://timedeck-api.onrender.com/v1/cassette/share');
+    assert.equal(calls[0].opts.credentials,'omit');
+    assert.equal(JSON.parse(calls[0].opts.body).label,'Summer of 2002');
+    assert.equal(nodes.cassetteLink.value,smartUrl);
+    assert.equal(nodes.cassetteQR.disabled,false);
+    assert.equal(nodes.cassetteSmartShare.hidden,false);
+    await nodes.cassetteSmartShare.fire('click');assert.equal(shared[0].url,smartUrl);assert.equal(shared[0].files,undefined);
+    await nodes.cassetteCaption.fire('click');assert.ok(copied[0].includes(smartUrl));
+    nodes.cassetteQR.checked=true;nodes.cassetteQR.fire('change');
+    assert.equal(lastImage.src,smartResponse.qr_url);assert.equal(lastImage.crossOrigin,'anonymous');
+    lastImage.onload();
+    assert.equal(nodes.cassetteCanvas.images[0][0],lastImage);
+    pending[2](new Blob(['QR'],{type:'image/png'}));
+    assert.equal(nodes.cassetteDownload.disabled,false);
+    nodes.cassetteLabel.value='New private label';nodes.cassetteLabel.fire('input');
+    assert.equal(nodes.cassetteLink.value,shareUrl(base));
+    assert.equal(nodes.cassetteQR.checked,false);
+    assert.equal(nodes.cassetteQR.disabled,true);
+    assert.equal(nodes.cassetteSmartShare.hidden,true);
+    assert.equal(calls.length,1);
+  }finally{
+    globalThis.fetch=originalFetch;globalThis.Image=originalImage;
+    if(descriptor)Object.defineProperty(globalThis,'navigator',descriptor);else delete globalThis.navigator;
+  }
+});
+test('smart failure keeps existing link and download, old responses cannot replace new label',async()=>{
+  const originalFetch=globalThis.fetch;
+  try{
+    const {doc,nodes,pending}=uiFixture();const ui=mount(doc);ui.update(base,tracks);
+    nodes.cassetteSharePanel.open=true;nodes.cassetteSharePanel.fire('toggle');pending[0](new Blob(['normal']));
+    globalThis.fetch=async()=>({ok:false});
+    await nodes.cassetteSmart.fire('click');
+    assert.equal(nodes.cassetteLink.value,shareUrl(base));
+    assert.equal(nodes.cassetteCopy.disabled,false);
+    assert.equal(nodes.cassetteDownload.disabled,false);
+    assert.match(nodes.cassetteSmartStatus.textContent,/Could not create/);
+    let resolve;globalThis.fetch=()=>new Promise(r=>{resolve=r});
+    const request=nodes.cassetteSmart.fire('click');
+    nodes.cassetteLabel.value='Changed';nodes.cassetteLabel.fire('input');
+    resolve({ok:true,json:async()=>smartResponse});await request;
+    assert.equal(nodes.cassetteLink.value,shareUrl(base));
+    assert.equal(nodes.cassetteSmart.disabled,false);
+  }finally{globalThis.fetch=originalFetch;}
 });

@@ -221,19 +221,33 @@
                   <label for="cassetteLabel">Cassette label (optional)</label>
                   <input id="cassetteLabel" class="lcd-input" type="text" maxlength="48" autocomplete="off">
                 </div>
+                <div class="cassette-smart">
+                  <p class="cassette-smart-heading">SOCIAL PREVIEW</p>
+                  <p class="cassette-share-help">Create a smart link so compatible social apps can show your cassette artwork when you share the link. Your label, playlist settings and first three tracks will be publicly viewable by anyone with it.</p>
+                  <div class="cassette-share-buttons">
+                    <button id="cassetteSmart" type="button" class="btn-mini-retro" disabled>Create smart link</button>
+                    <button id="cassetteSmartShare" type="button" class="btn-mini-retro" hidden>Share smart link</button>
+                  </div>
+                  <div class="cassette-qr-control" id="cassetteQrControl" hidden>
+                    <label><input id="cassetteQR" type="checkbox" disabled> Add a scannable QR code to the PNG</label>
+                  </div>
+                  <p id="cassetteSmartStatus" class="cassette-share-status" role="status" aria-live="polite"></p>
+                </div>
                 <div class="cassette-canvas-wrap">
                   <canvas id="cassetteCanvas" width="1080" height="1350" role="img" aria-label="Personalized cassette artwork">Use the download button to save your cassette image.</canvas>
                 </div>
                 <div class="cassette-share-buttons">
-                  <button id="cassetteShare" type="button" class="btn-mini-retro" hidden>Share cassette</button>
+                  <button id="cassetteShare" type="button" class="btn-mini-retro" hidden>Share image + link</button>
                   <button id="cassetteDownload" type="button" class="btn-mini-retro" disabled>Download PNG</button>
                   <button id="cassetteCopy" type="button" class="btn-mini-retro" disabled>Copy link</button>
+                  <button id="cassetteCaption" type="button" class="btn-mini-retro" disabled>Copy social caption</button>
                 </div>
                 <div class="cassette-share-link">
                   <label for="cassetteLink">Playlist link</label>
                   <input id="cassetteLink" class="lcd-input" type="url" readonly spellcheck="false">
                 </div>
-                <p class="cassette-share-help">Share the image with this link. It includes your date, genre, duration, repeat gap and seed, but not your custom label. Recipients can press Generate to recreate the rotation.</p>
+                <p class="cassette-share-help">Copy the link alone for a social preview if you created a smart link, or share the image and link together. Recipients can recreate the playlist on TapeDeck.</p>
+                <textarea id="cassetteCaptionText" class="lcd-input" aria-label="Social caption" rows="4" readonly hidden></textarea>
                 <p id="cassetteStatus" class="cassette-share-status" role="status" aria-live="polite"></p>
               </div>
             </details>
@@ -927,4 +941,5 @@
 
 </body>
 </html>
+
 

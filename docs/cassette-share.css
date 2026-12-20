@@ -22,3 +22,10 @@
 .shared-preset-notice{border:1px solid #526452;background:#16241a;color:#c0f8bc;font-size:12px;line-height:1.5;padding:10px;margin:0 0 12px}
 .cassette-share summary:focus-visible,.cassette-share button:focus-visible,.cassette-share input:focus-visible{outline:2px solid #63ddeb;outline-offset:2px}
 @media(max-width:420px){.cassette-share-body{padding:8px}.cassette-share-buttons{grid-template-columns:1fr}.cassette-share summary{padding:10px 8px}}
+
+
+.cassette-smart{display:grid;gap:8px;border:1px solid #4b5c4e;background:#17201b;padding:10px}
+.cassette-smart-heading{color:#b5f7ab;font:600 11px/1.4 var(--font-mono,monospace);margin:0}
+.cassette-qr-control label{display:flex;align-items:center;gap:7px;color:#d1e4d0;font-size:12px;line-height:1.5;cursor:pointer}
+.cassette-qr-control input{accent-color:#9decab;width:18px;height:18px;flex-shrink:0}
+.cassette-smart .cassette-share-status:empty{display:none}
