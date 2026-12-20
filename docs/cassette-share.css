@@ -1,0 +1,24 @@
+/* Cassette creation controls live inside the existing playlist window. */
+.cassette-share[hidden],.cassette-share [hidden],.shared-preset-notice[hidden]{display:none!important}
+.cassette-share{margin:10px 0 12px;border:1px solid #535b67;background:#141a20;box-shadow:inset 1px 1px 0 #323d49}
+.cassette-share summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;cursor:pointer;color:#b5f7ab;font:600 12px/1.4 var(--font-mono,monospace);list-style:none}
+.cassette-share summary::-webkit-details-marker{display:none}
+.cassette-share summary::after{content:'+';font-size:18px;color:#96e995}
+.cassette-share[open] summary::after{content:'−'}
+.cassette-share[open] summary{border-bottom:1px solid #414a53;background:#222a32}
+.cassette-share-body{display:grid;gap:12px;padding:12px}
+.cassette-share-edit{display:grid;gap:5px}
+.cassette-share-edit label,.cassette-share-link label{font:600 11px/1.5 var(--font-mono,monospace);color:#b3c4d1;text-transform:uppercase}
+.cassette-share-edit input,.cassette-share-link input{width:100%;min-width:0}
+.cassette-canvas-wrap{padding:8px;background:#0c1115;border:1px solid #3d4a46;text-align:center}
+.cassette-canvas-wrap canvas{display:block;width:100%;max-width:420px;height:auto;aspect-ratio:4/5;margin:auto}
+.cassette-share-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px}
+.cassette-share-buttons button{min-height:40px;line-height:1.35;overflow-wrap:anywhere}
+.cassette-share-buttons button:disabled{opacity:.55;cursor:not-allowed}
+.cassette-share-link{display:grid;gap:5px}
+.cassette-share-link input{font-size:12px}
+.cassette-share-help,.cassette-share-status{color:#aebcc9;font-size:12px;line-height:1.5;margin:0}
+.cassette-share-status{color:#b5f7ab;min-height:18px}
+.shared-preset-notice{border:1px solid #526452;background:#16241a;color:#c0f8bc;font-size:12px;line-height:1.5;padding:10px;margin:0 0 12px}
+.cassette-share summary:focus-visible,.cassette-share button:focus-visible,.cassette-share input:focus-visible{outline:2px solid #63ddeb;outline-offset:2px}
+@media(max-width:420px){.cassette-share-body{padding:8px}.cassette-share-buttons{grid-template-columns:1fr}.cassette-share summary{padding:10px 8px}}
