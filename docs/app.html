@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=VT323&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/retro.css">
+  <link rel="stylesheet" href="/retro.css?v=reliability-20261221">
   <link rel="stylesheet" href="/cassette-share.css?v=smart-20261220">
 </head>
 <body>
@@ -70,16 +70,17 @@
           <!-- Date Input -->
           <div class="form-group">
             <label for="date" class="retro-label">Date</label>
-            <input id="date" type="date" class="lcd-input" value="2002-07-01">
+            <input id="date" type="date" class="lcd-input" value="2002-07-01" aria-describedby="chartAvailability" required>
           </div>
 
           <!-- Genre Dropdown -->
           <div class="form-group">
             <label for="genre" class="retro-label">Genre</label>
-            <select id="genre" class="lcd-input">
+            <select id="genre" class="lcd-input" aria-describedby="chartAvailability">
               <option>Alternative</option><option>Hot-100</option><option>Pop</option>
               <option>Rock</option><option>Country</option><option>R&amp;B/Hip-Hop</option><option>Dance/Electronic</option>
             </select>
+            <p id="chartAvailability" class="chart-availability" role="status" aria-live="polite">Checking historical chart availability…</p>
           </div>
 
           <!-- Compact 2-Column Row: Hours + Repeat Gap -->
@@ -108,7 +109,7 @@
           </details>
 
           <!-- Primary Generate CTA -->
-          <button id="go" type="button" class="btn-primary-retro">
+          <button id="go" type="button" class="btn-primary-retro" aria-describedby="chartAvailability">
             <span class="btn-led" aria-hidden="true"></span>
             <span id="goLabel">GENERATE</span>
           </button>
@@ -172,7 +173,10 @@
           <div class="yt-actions">
             <a class="btn" id="ytOpen" href="#" target="_blank" rel="noopener" style="display:none">Open in YouTube</a>
             <button class="btn" id="ytShare" style="display:none">Share Playlist 🔗</button>
+            <button class="btn" id="ytReport" type="button" hidden>Wrong song? Report &amp; skip</button>
+            <button class="btn" id="ytRetry" type="button" hidden>Retry matching</button>
           </div>
+          <p id="ytMatchStatus" class="yt-match-status" role="status" aria-live="polite"></p>
           <div id="ytShareMsg" class="muted" role="status"></div>
           <div id="ytErr" class="err" role="status"></div>
         </div>
@@ -261,6 +265,7 @@
 </main>
 
 <script src="/cassette-share.js?v=smart-20261220"></script>
+<script src="/deck-reliability.js?v=20261221"></script>
 <script>
   /* ===== Helpers & config ===== */
   const qs = s => document.querySelector(s);
@@ -274,6 +279,56 @@
   const sleep = (ms)=>new Promise(r=>setTimeout(r,ms));
   function withTimeout(p,ms=NET_TIMEOUT_MS){ let t; const timer=new Promise((_,rej)=>{t=setTimeout(()=>rej(new Error(`Network timeout after ${Math.round(ms/1000)}s`)),ms)}); return Promise.race([p.finally(()=>clearTimeout(t)),timer]); }
 
+  const reliability=window.TapeDeckReliability;
+  let chartCatalog=null, catalogLoading=!!reliability, generationBusy=false;
+  const genreOptions=Array.from(qs('#genre').options);
+  const genreNames=genreOptions.map(o=>o.value);
+  genreOptions.forEach(o=>{o.value=o.value;}); // Freeze values before changing option labels.
+  function updateChartAvailability(){
+    const date=qs('#date').value, genre=qs('#genre').value;
+    const input=qs('#date'), select=qs('#genre'), note=qs('#chartAvailability');
+    if(!reliability){
+      note.textContent='The server will check historical chart availability.';
+      qs('#go').disabled=generationBusy;
+      return true;
+    }
+    const dateError=reliability.dateReason(chartCatalog,date);
+    const genreError=reliability.genreReason(chartCatalog,date,genre);
+    const selectedOption=genreOptions.find(o=>o.value===genre);
+    for(const o of genreOptions){
+      const reason=reliability.genreReason(chartCatalog,date,o.value);
+      o.disabled=!!reason||!!dateError;
+      o.textContent=o.value+reliability.optionSuffix(chartCatalog,date,o.value);
+    }
+    if(selectedOption)select.value=selectedOption.value; // Never silently substitute a genre.
+    input.setAttribute('aria-invalid',String(!!dateError));
+    select.setAttribute('aria-invalid',String(!genre||!!genreError));
+    const current=chartCatalog?.genres.find(g=>g.genre===genre);
+    const error=dateError||genreError||(!genre?'Choose an available genre.':'');
+    note.textContent=error?error+' '+(!dateError&&genreError?'Choose a different date or an available genre.':''):
+      catalogLoading?'Checking historical chart availability…':
+      current?'Source: '+current.chart+' · Available from '+reliability.formatDate(current.start)+'.':
+      'Historical chart availability will be checked by the server.';
+    note.classList.toggle('is-invalid',!!error);
+    qs('#go').disabled=generationBusy||catalogLoading||!!error;
+    return !error&&!catalogLoading;
+  }
+  async function loadChartCatalog(){
+    if(!reliability)return updateChartAvailability();
+    updateChartAvailability();
+    try {
+      const r=await withTimeout(fetch(API+'/v1/charts/availability',{cache:'no-store'}),6000);
+      if(!r.ok)throw Error('Unavailable');
+      const c=await r.json();
+      if(!reliability.catalogValid(c,genreNames))throw Error('Invalid chart catalog');
+      chartCatalog=c;
+      qs('#date').min=c.min_date;qs('#date').max=c.max_date;
+    }catch(e){console.warn('Chart catalog temporarily unavailable; server validation remains active.');}
+    finally{catalogLoading=false;updateChartAvailability();}
+  }
+  qs('#date').addEventListener('input',updateChartAvailability);
+  qs('#date').addEventListener('change',updateChartAvailability);
+  qs('#genre').addEventListener('change',updateChartAvailability);
   function deckStatus(message, busy=false, ready=false){
     const status=qs('#lcdStatusText');
     status.textContent=message;
@@ -286,7 +341,7 @@
     if(qs('.tab[data-tab="yt"]').classList.contains('active')) deckStatus(message || 'YouTube unavailable',busy,ready);
   }
   function syncDeckStatus(){
-    if(qs('#go').disabled) { deckStatus('BUILDING ROTATION...',true); return; }
+    if(generationBusy) { deckStatus('BUILDING ROTATION...',true); return; }
     if(qs('.tab[data-tab="yt"]').classList.contains('active')){
       const message=qs('#ytStatus').textContent;
       if(message) { deckStatus(message, /Resolving|Loading|Building/i.test(message),lastTracks.length>0); return; }
@@ -311,7 +366,7 @@
     if(id==='yt'){
       yt.style.display='';
       stopViz();
-      if(lastTracks.length > 0 && !player) buildYtPlayer(lastTracks);
+      if(lastTracks.length > 0 && !player && !ytResolving) buildYtPlayer(lastTracks);
     } else if (id === 'sp') {
       // Spotify left pane + show shared right pane for visualizer
       sp.style.display='';
@@ -334,7 +389,8 @@
   let amPlayLock = false; // For Apple Music play/pause guard
 
   /* ===== YouTube minimal ===== */
-  let player=null, YTapiReady=false;
+  let player=null, YTapiReady=false, ytResolving=false, ytRevision=0, ytAbort=null;
+  let ytQueue=[], ytBlocked=new Set(), ytCurrent=0, ytPlaybackRecorded=false, ytRecoveryTimer=null;
   (function(){ const s=document.createElement('script'); s.src="https://www.youtube.com/iframe_api"; document.head.appendChild(s); })();
   window.onYouTubeIframeAPIReady=()=>{YTapiReady=true;};
 
@@ -349,8 +405,7 @@
     qs('#sharedPresetNotice').hidden=true;
 
     // Reset relevant UI areas before fetching
-    if(player){try{player.destroy();}catch{} player=null;} const screen=qs('#ytScreen');
-    const target=document.createElement('div'); target.id='ytp'; screen.replaceChildren(target); qs('#ytOpen').style.display='none'; qs('#ytShare').style.display='none';
+    resetYouTube();
     qs('#playlistIntro').hidden=true;
     qs('#playlistContainer').hidden=false;
     qs('#playlistMeta').textContent='DATE: '+body.date+' // '+body.genre.toUpperCase();
@@ -363,9 +418,13 @@
 
     try{
       const r=await withTimeout(fetch(`${API}/v1/simulate`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}));
-      if(!r.ok){ const txt=await r.text().catch(()=> ''); throw new Error(`simulate ${r.status}: ${txt}`); }
+      if(!r.ok){
+        let msg='Playlist could not be generated. Try another date or retry.';
+        try {const d=await r.json();if(typeof d.detail==='string')msg=d.detail;}catch{}
+        throw new Error(msg);
+      }
       const data=await r.json(); lastTracks=data.tracks||[];
-      playlistContext={date:body.date,genre:body.genre,hours:body.hours,repeat_gap_min:body.repeat_gap_min,seed:body.seed || "97"};
+      playlistContext={date:body.date,genre:body.genre,hours:body.hours,repeat_gap_min:body.repeat_gap_min,seed:body.seed || "97",chart:data.chart||null};
 
       if(!lastTracks.length){
         qs('#playlistCount').textContent='0 TRACKS';
@@ -394,14 +453,14 @@
   }
 
   async function simulate(){
-    const btn = qs('#go');
-    btn.disabled = true; qs('#goLabel').textContent = 'BUILDING…';
+    if(generationBusy||!updateChartAvailability())return;
+    generationBusy=true;updateChartAvailability();qs('#goLabel').textContent = 'BUILDING…';
     deckStatus('BUILDING ROTATION...',true);
     qs('#ytStatus').textContent='Building…'; qs('#ytErr').textContent='';
     qs('#amMsg').textContent='Building playlist…'; qs('#spMsg').textContent='Building playlist…';
 
     const success = await fetchSimulation();
-    btn.disabled = false; qs('#goLabel').textContent = 'GENERATE';
+    generationBusy=false;updateChartAvailability();qs('#goLabel').textContent = 'GENERATE';
     deckStatus(success ? 'ROTATION READY :: '+lastTracks.length+' TRACKS' : (qs('#ytErr').textContent==='No tracks returned.'?'NO TRACKS RETURNED':'SIMULATION FAILED'),false,success);
 
     if(success){
@@ -417,60 +476,138 @@
     }
   }
 
+  function resetYouTube(){
+    ytRevision++;
+    if(ytAbort)ytAbort.abort();
+    ytAbort=null;ytResolving=false;ytQueue=[];ytBlocked=new Set();ytCurrent=0;ytPlaybackRecorded=false;
+    clearTimeout(ytRecoveryTimer);ytRecoveryTimer=null;
+    if(player){try{player.destroy();}catch{} player=null;}
+    const target=document.createElement('div');target.id='ytp';qs('#ytScreen').replaceChildren(target);
+    qs('#ytOpen').style.display='none';qs('#ytShare').style.display='none';
+    qs('#ytReport').hidden=true;qs('#ytRetry').hidden=true;qs('#ytMatchStatus').textContent='';qs('#ytShareMsg').textContent='';
+  }
+  function currentYtIndex(){
+    try{
+      const i=player?.getPlaylistIndex();
+      if(Number.isInteger(i)&&i>=0&&i<ytQueue.length)return i;
+    }catch{}
+    return Math.max(0,Math.min(ytCurrent,ytQueue.length-1));
+  }
+  function updateYtActions(){
+    if(!ytQueue.length){
+      qs('#ytOpen').style.display='none';qs('#ytShare').style.display='none';qs('#ytReport').hidden=true;return;
+    }
+    const item=ytQueue[currentYtIndex()];
+    const link=qs('#ytOpen'),share=qs('#ytShare');
+    let url='https://www.youtube.com/watch?v='+item.id,playlist=false;
+    try{
+      const current=new URL(player?.getVideoUrl()||url);
+      const list=current.searchParams.get('list');
+      if(current.searchParams.get('v')===item.id&&list&&/^TLGG[A-Za-z0-9_-]+$/.test(list)){
+        url='https://www.youtube.com/playlist?list='+list;playlist=true;
+      }
+    }catch{}
+    link.href=url;link.textContent=playlist?'Open playlist on YouTube':'Open video on YouTube';
+    link.style.display='inline-block';share.style.display=playlist?'inline-block':'none';
+    qs('#ytReport').hidden=item.index===null;
+  }
+  function recoverVideo(manual=false, code=null){
+    if(!player||!ytQueue.length||!reliability)return;
+    clearTimeout(ytRecoveryTimer);ytRecoveryTimer=null;
+    // 153 is a player-wide identification problem, not a bad video.
+    if(code===153){
+      qs('#ytErr').textContent='YouTube cannot play this embed. Open the video on YouTube instead.';
+      setYtStatus('YOUTUBE EMBED UNAVAILABLE');updateYtActions();return;
+    }
+    const i=currentYtIndex(),item=ytQueue[i],track=lastTracks[item.index];
+    const result=reliability.recoverQueue(ytQueue,i,ytBlocked);
+    if(!result)return;
+    if(manual&&track&&item.index!==null){
+      // Explicit feedback, no automatic shared-cache invalidation or session IDs.
+      const rev=ytRevision;
+      fetch(API+'/v1/yt/report',{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({artist:track.artist,title:track.title,video_id:item.id}),keepalive:true})
+        .then(r=>r.ok?r.json():null).then(data=>{
+          if(rev===ytRevision)qs('#ytShareMsg').textContent=data?.recorded?'Match feedback recorded.':'Match skipped; feedback could not be recorded.';
+        }).catch(()=>{if(rev===ytRevision)qs('#ytShareMsg').textContent='Match skipped; feedback could not be recorded.';});
+    }
+    ytQueue=result.queue;ytBlocked=result.blocked;ytCurrent=result.index;
+    if(!ytQueue.length){
+      qs('#ytErr').textContent='No playable matches remain. You can retry matching or use Apple Music.';
+      setYtStatus('YOUTUBE UNAVAILABLE');qs('#ytRetry').hidden=false;updateYtActions();return;
+    }
+    qs('#ytErr').textContent=manual?
+      (result.replaced?'Incorrect match skipped. Trying another version.':'Incorrect match skipped.'):
+      (result.replaced?'Video unavailable. Trying another version.':'Video unavailable; skipped to the next playable song.');
+    qs('#ytMatchStatus').textContent='YouTube queue: '+ytQueue.length+' matched queue items remaining.';
+    setYtStatus('CONTINUING ROTATION',false,true);
+    try{player.loadPlaylist({playlist:ytQueue.map(x=>x.id),index:result.index,startSeconds:0});updateYtActions();}
+    catch(e){qs('#ytErr').textContent='YouTube playback could not continue. Try matching again.';qs('#ytRetry').hidden=false;}
+  }
   async function buildYtPlayer(tracks){
-     if(!tracks?.length) return;
-    setYtStatus('Resolving YouTube videos…',true); qs('#ytErr').textContent='';
+    if(!tracks?.length||ytResolving)return;
+    resetYouTube();const rev=ytRevision;ytResolving=true;ytAbort=new AbortController();
+    const signal=ytAbort.signal;
+    setYtStatus('Resolving YouTube videos…',true);qs('#ytErr').textContent='';
+    qs('#ytMatchStatus').textContent='Matching songs to videos. Uncached songs may take a moment…';
     try {
-      const r = await withTimeout(fetch(`${API}/v1/yt/resolve`, {
-        method: 'POST', headers: {'content-type': 'application/json'},
-        body: JSON.stringify({tracks, limit: 50, analytics:TDTM.context(API)})
-      }));
-      if(!r.ok){ const txt=await r.text().catch(()=>"" ); throw new Error(`yt/resolve ${r.status}: ${txt}`); }
-      const {ids} = await r.json();
-      if(!ids?.length) throw new Error('No YouTube videos found for this playlist.');
-
+      const r=await withTimeout(fetch(API+'/v1/yt/resolve',{
+        method:'POST',headers:{'content-type':'application/json'},signal,
+        body:JSON.stringify({tracks,limit:50,analytics:TDTM.context(API)})
+      }),100000);
+      if(rev!==ytRevision)return;
+      if(!r.ok)throw Error('YouTube matching is temporarily unavailable.');
+      const result=await r.json();
+      if(rev!==ytRevision)return;
+      ytQueue=reliability?reliability.buildQueue(result,tracks):
+        (result.ids||[]).filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id)).slice(0,50).map(id=>({id,index:null,alternates:[]}));
+      const considered=Math.min(tracks.length,50);
+      const count=ytQueue.length;
+      qs('#ytMatchStatus').textContent='Matched '+count+' of '+considered+' tracks'+
+        (tracks.length>considered?' · first '+considered+' tracks in the rotation':'')+
+        (result.deferred_count?' · some lookups deferred; retry to find more':'')+'.';
+      if(!count)throw Error('No confident YouTube matches. The generated tracklist is still available.');
+      if(count<considered)qs('#ytRetry').hidden=false;
       setYtStatus('Loading player…',true);
-      if(player){try{player.destroy();}catch{} player=null;} const screen=qs('#ytScreen');
-    const target=document.createElement('div'); target.id='ytp'; screen.replaceChildren(target);
-
-      let tries=0; while(!YTapiReady && tries<100){ await sleep(100); tries++; }
-      if(!YTapiReady) throw new Error('YouTube API failed to load.');
-
-      let playbackRecorded = false;
-      player = new YT.Player('ytp', {
-        height: '360', width: '640',
-        playerVars: { playlist: ids.join(','), autoplay: 1, controls: 1, loop: 1 },
-        events: {
-          'onReady': () => {
-            setYtStatus(`YouTube queue ready :: ${ids.length} videos`,false,true);
-
-            // Try to extract the TLGG playlist ID from the player's video URL
-            let plUrl = `https://www.youtube.com/playlist?list=${ids.join(',')}`;
-            try {
-              const videoUrl = player.getVideoUrl();
-              if (videoUrl) {
-                const urlObj = new URL(videoUrl);
-                const listParam = urlObj.searchParams.get('list');
-                if (listParam && listParam.startsWith('TLGG')) {
-                  // Found a temporary YouTube playlist ID - use it for shareable link
-                  plUrl = `https://www.youtube.com/playlist?list=${listParam}`;
-                  setYtStatus(`YouTube queue ready :: ${ids.length} videos`,false,true);
-                }
-              }
-            } catch (e) {
-              console.warn('Could not extract TLGG playlist ID:', e);
-            }
-
-            qs('#ytOpen').href = plUrl;
-            qs('#ytOpen').style.display = 'inline-block';
-            qs('#ytShare').style.display = 'inline-block';
+      let tries=0;while(!YTapiReady&&tries<100&&rev===ytRevision){await sleep(100);tries++;}
+      if(rev!==ytRevision)return;
+      if(!YTapiReady)throw Error('YouTube player could not load.');
+      const ids=ytQueue.map(x=>x.id);
+      player=new YT.Player('ytp',{
+        height:'360',width:'640',
+        playerVars:{playlist:ids.join(','),autoplay:1,controls:1,loop:1,origin:window.location.origin},
+        events:{
+          onReady:()=>{
+            if(rev!==ytRevision)return;
+            setYtStatus('YouTube queue ready :: '+ytQueue.length+' videos',false,true);
+            updateYtActions();
           },
-          'onStateChange': (e) => { if(e.data === 1 && !playbackRecorded){playbackRecorded=true;TDTM.track('youtube_playback');} },
-          'onError': (e) => { TDTM.track('youtube_player_error'); qs('#ytErr').textContent = `YouTube error: ${e.data}`; setYtStatus('YOUTUBE PLAYER ERROR'); }
+          onStateChange:(e)=>{
+            if(rev!==ytRevision)return;
+            if(e.data===1){
+              ytCurrent=currentYtIndex();clearTimeout(ytRecoveryTimer);ytRecoveryTimer=null;updateYtActions();
+              if(!ytPlaybackRecorded){ytPlaybackRecorded=true;TDTM.track('youtube_playback');}
+            }
+          },
+          onError:(e)=>{
+            if(rev!==ytRevision)return;
+            TDTM.track('youtube_player_error');
+            // Coalesce duplicate errors from the same player transition, but
+            // keep trying when successive different videos fail quickly.
+            if(e.data===153){recoverVideo(false,e.data);return;}
+            if(ytRecoveryTimer===null)ytRecoveryTimer=setTimeout(()=>{
+              ytRecoveryTimer=null;if(rev===ytRevision)recoverVideo(false,e.data);
+            },300);
+          }
         }
       });
-    } catch(err) {
-      setYtStatus('YOUTUBE UNAVAILABLE'); qs('#ytErr').textContent=err.message||String(err);
+    }catch(err){
+      if(rev!==ytRevision)return;
+      setYtStatus('YOUTUBE UNAVAILABLE');
+      qs('#ytErr').textContent=err.message||String(err);
+      qs('#ytRetry').hidden=false;
+    }finally{
+      if(rev===ytRevision){ytResolving=false;if(ytAbort)ytAbort.abort();ytAbort=null;}
     }
   }
 
@@ -479,7 +616,7 @@
     const context=playlistContext || {date:qs('#date').value,genre:qs('#genre').value};
     qs('#playlistIntro').hidden=true;
     qs('#playlistContainer').hidden=false;
-    qs('#playlistMeta').textContent='DATE: '+context.date+' // '+String(context.genre).toUpperCase();
+    qs('#playlistMeta').textContent='DATE: '+context.date+' // '+String(context.genre).toUpperCase()+(context.chart?.name&&context.chart?.issue_date?' · '+context.chart.name+' · Issue '+context.chart.issue_date:'');
     qs('#playlistCount').textContent=count+' '+(count===1?'TRACK':'TRACKS');
     if(!count){ clearCassette(); qs('#list').innerHTML='<div class="muted">No tracks.</div>'; return; }
     const frag=document.createDocumentFragment();
@@ -813,6 +950,8 @@
       }
     }
 
+    // Validate restored/shared values without changing the chosen genre.
+    loadChartCatalog();
     // Set initial tab
     setTab(switchToSpotifyTab ? 'sp' : 'yt');
     if (qs('.tab[data-tab="am"]').classList.contains('active') || qs('.tab[data-tab="sp"]').classList.contains('active')) {
@@ -866,6 +1005,8 @@
   qs('#amCreate').onclick=amCreatePlaylist;
 
   // YouTube Buttons
+  qs('#ytReport').onclick=()=>recoverVideo(true);
+  qs('#ytRetry').onclick=()=>buildYtPlayer(lastTracks);
   qs('#ytShare').onclick=shareYouTubePlaylist;
   qs('#ytOpen').addEventListener('click',()=>TDTM.track('youtube_open'));
 
