@@ -575,3 +575,10 @@ iframe#ytp, #ytp iframe { width: 100%; height: auto; aspect-ratio: 16/9; display
 @media (min-width: 560px) { .provider-panes { grid-template-columns: minmax(0,1fr) minmax(0,1fr); } }
 @media (max-width: 360px) { .brand-title { font-size: 27px; } .btn-mini-retro { font-size: 10px; } .winamp-body { padding: 12px; } .winamp-titlebar-text { font-size: 10px; } }
 @media (prefers-reduced-motion: reduce) { .lcd-status-text.blink, .eq-bars.playing .eq-bar { animation: none !important; } }
+
+/* Historical chart availability and video match feedback. */
+.chart-availability,.yt-match-status{font-size:12px;line-height:1.5;margin:8px 0 0;color:var(--text-muted,#aab6af);overflow-wrap:anywhere}
+.chart-availability.is-invalid{color:#f0b17d}
+#genre option:disabled{color:#89938d}
+#ytReport[hidden],#ytRetry[hidden]{display:none!important}
+#ytMatchStatus:empty{display:none}
